@@ -16,13 +16,14 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="app">
   <header class="topbar">
-    <h1>持ち物管理</h1>
+    <h1 id="title">持ち物管理</h1>
     <span id="count" class="count"></span>
   </header>
 
   <main>
-    <!-- 入力フォーム -->
+    <!-- ===== 入力 ===== -->
     <section id="view-input" class="view active">
       <form id="item-form" autocomplete="off">
         <input type="hidden" name="id" />
@@ -32,27 +33,55 @@
             <span>名前 <em>*</em></span>
             <input name="name" required placeholder="例：電子レンジ" />
           </label>
-
+          <div class="field">
+            <span>どうする？</span>
+            <div class="chips" id="plan-chips"></div>
+          </div>
+          <div class="field" id="status-field">
+            <span>いまの状態</span>
+            <div class="chips" id="status-chips"></div>
+          </div>
           <div class="field">
             <span>カテゴリ</span>
             <div class="chips" id="category-chips"></div>
           </div>
+        </div>
 
+        <div class="card" id="box-card">
           <div class="field">
-            <span>どうする？</span>
-            <div class="chips" id="plan-chips"></div>
+            <span>段ボール</span>
+            <div class="chips" id="box-chips"></div>
           </div>
         </div>
 
         <div class="card">
           <div class="field">
-            <span>写真</span>
+            <span id="photo-label">写真</span>
             <div class="photos" id="photo-list"></div>
-            <label class="photo-add">
-              ＋ 写真を追加
-              <input type="file" id="photo-input" accept="image/*" multiple hidden />
-            </label>
+            <div class="row">
+              <label class="photo-add">
+                📷 撮影
+                <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden />
+              </label>
+              <label class="photo-add">
+                🖼 写真から選ぶ
+                <input type="file" id="photo-input" accept="image/*" multiple hidden />
+              </label>
+            </div>
           </div>
+        </div>
+
+        <!-- 買うもの：候補比較 -->
+        <div class="card" id="buy-card">
+          <div class="field">
+            <span>候補（店・商品ごとに追加して比較）</span>
+            <div id="cand-list"></div>
+            <button type="button" class="ghost small full" id="btn-add-cand">＋ 候補を追加</button>
+          </div>
+          <label class="field">
+            <span>置き場所のサイズメモ</span>
+            <input name="spaceNote" placeholder="例：冷蔵庫置き場 幅65×奥行70、扉は右開き" />
+          </label>
         </div>
 
         <div class="card">
@@ -76,23 +105,51 @@
           </div>
           <label class="field">
             <span>どこにある／置く場所</span>
-            <input name="location" list="location-list" placeholder="例：熊本・キッチン" />
+            <input name="location" list="location-list" placeholder="例：熊本・キッチン／東京・寝室" />
             <datalist id="location-list"></datalist>
           </label>
           <label class="field">
-            <span>価格（円・購入予定額 or 購入額）</span>
+            <span id="price-label">価格（円）</span>
             <input name="price" type="number" inputmode="numeric" min="0" />
           </label>
         </div>
 
+        <!-- 購入・保証情報 -->
+        <details class="card" id="owned-card">
+          <summary>購入・保証情報（家電など）</summary>
+          <label class="field">
+            <span>購入店</span>
+            <input name="store" placeholder="例：ヨドバシカメラ新宿" />
+          </label>
+          <div class="row">
+            <label class="field">
+              <span>購入日</span>
+              <input name="purchaseDate" type="date" />
+            </label>
+            <label class="field">
+              <span>保証期限</span>
+              <input name="warranty" type="date" />
+            </label>
+          </div>
+          <label class="field">
+            <span>型番</span>
+            <input name="model" placeholder="例：NE-FS301" />
+          </label>
+          <label class="field">
+            <span>取扱説明書・商品ページURL</span>
+            <input name="manualUrl" type="url" inputmode="url" placeholder="https://" />
+          </label>
+        </details>
+
         <div class="card">
           <label class="field">
-            <span>タグ（スペース・読点区切り）</span>
-            <input name="tags" placeholder="例：壊れ物 箱A 優先" />
+            <span>タグ（スペース区切り）</span>
+            <input name="tags" placeholder="例：壊れ物 優先 引越し初日に使う" />
+            <div class="chips tag-suggest" id="tag-suggest"></div>
           </label>
           <label class="field">
             <span>特徴・メモ</span>
-            <textarea name="notes" rows="3" placeholder="色、型番、状態、購入店など"></textarea>
+            <textarea name="notes" rows="3" placeholder="色、状態、注意点など"></textarea>
           </label>
         </div>
 
@@ -100,27 +157,86 @@
           <button type="button" id="btn-reset" class="ghost">クリア</button>
           <button type="submit" class="primary" id="btn-save">保存する</button>
         </div>
+        <button type="button" id="btn-delete" class="danger-link" hidden>このアイテムを削除</button>
       </form>
-
-      <h2 class="sub-h">最近登録したもの</h2>
-      <ul id="recent" class="recent"></ul>
     </section>
 
+    <!-- ===== リスト ===== -->
     <section id="view-list" class="view">
-      <div class="placeholder">リスト画面（フィルタ・タグ絞り込み）は次の段階で作ります。</div>
+      <input id="search" type="search" placeholder="🔍 名前・メモ・タグで検索" />
+      <div class="seg" id="group-seg"></div>
+
+      <details class="filter-panel" id="filter-panel">
+        <summary>絞り込み <span id="filter-badge" class="badge"></span></summary>
+        <div id="filter-groups"></div>
+        <button type="button" class="ghost small" id="btn-clear-filter">絞り込みを解除</button>
+      </details>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="seg small" id="mode-seg">
+        <button data-mode="card" class="on">カード</button>
+        <button data-mode="table">表</button>
+        <button data-mode="box">段ボール別</button>
+      </div>
+
+      <div id="list-body"></div>
     </section>
+
+    <!-- ===== 出力 ===== -->
     <section id="view-export" class="view">
-      <div class="placeholder">PDF出力画面は次の段階で作ります。</div>
+      <div class="card">
+        <div class="field">
+          <span>対象</span>
+          <div class="seg" id="src-seg">
+            <button data-src="filtered" class="on">リストの絞り込み結果</button>
+            <button data-src="all">すべて</button>
+          </div>
+          <small class="hint" id="src-hint"></small>
+        </div>
+        <div class="field">
+          <span>形式</span>
+          <div class="formats" id="format-list"></div>
+        </div>
+        <button type="button" class="primary full" id="btn-preview">プレビューしてPDFに出力</button>
+        <small class="hint">プレビュー画面の「印刷 / PDF保存」を押し、iPhoneでは印刷画面上部の共有ボタン →「"ファイル"に保存」で PDF になります。</small>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <span>バックアップ（写真ごと1ファイル）</span>
+          <small class="hint">データはこのiPhoneの中にだけ保存されています。機種変更や万一に備えて、ときどき「ファイル」アプリ（iCloud Drive）に保存しておくと安心です。</small>
+        </div>
+        <div class="row">
+          <button type="button" class="ghost" id="btn-backup">バックアップを作成</button>
+          <label class="ghost btn-like">
+            読み込む
+            <input type="file" id="restore-input" accept=".json,application/json" hidden />
+          </label>
+        </div>
+        <button type="button" class="primary full" id="btn-backup-save" hidden>保存・共有する</button>
+        <small class="hint" id="storage-info"></small>
+      </div>
     </section>
   </main>
 
   <nav class="tabbar">
-    <button data-view="input" class="active">＋<small>入力</small></button>
-    <button data-view="list">☰<small>リスト</small></button>
-    <button data-view="export">⎙<small>出力</small></button>
+    <button data-view="input" class="active"><b>＋</b><small>入力</small></button>
+    <button data-view="list"><b>☰</b><small>リスト</small></button>
+    <button data-view="export"><b>⎙</b><small>出力</small></button>
   </nav>
 
   <div id="toast" class="toast"></div>
+  </div>
+
+  <!-- 印刷プレビュー -->
+  <div id="print-overlay" hidden>
+    <div class="print-bar">
+      <button type="button" class="ghost" id="btn-print-close">閉じる</button>
+      <button type="button" class="primary" id="btn-print">印刷 / PDF保存</button>
+    </div>
+    <div id="print-area"></div>
+  </div>
 
   <script src="store.js"></script>
   <script src="app.js"></script>

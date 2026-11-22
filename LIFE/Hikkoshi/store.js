@@ -78,8 +78,55 @@
     },
     remove: function (id) {
       return tx('readwrite', function (s) { s.delete(id); });
+    },
+    // 写真ごとJSONにまとめる（バックアップ用）
+    exportJSON: function () {
+      return Store.all().then(function (items) {
+        return Promise.all(items.map(function (it) {
+          return Promise.all((it.photos || []).map(blobToDataURL)).then(function (ph) {
+            var c = Object.assign({}, it);
+            c.photos = ph;
+            return c;
+          });
+        }));
+      }).then(function (items) {
+        return JSON.stringify({ app: 'hikkoshi', version: 1, exportedAt: Date.now(), items: items });
+      });
+    },
+    // mode: 'merge'（同じIDは新しい方を残す）| 'replace'（全部入れ替え）
+    importJSON: function (text, mode) {
+      var data = JSON.parse(text);
+      if (!data || data.app !== 'hikkoshi' || !Array.isArray(data.items)) {
+        return Promise.reject(new Error('このアプリのバックアップファイルではありません'));
+      }
+      return Promise.all(data.items.map(function (it) {
+        return Promise.all((it.photos || []).map(function (u) {
+          return fetch(u).then(function (r) { return r.blob(); });
+        })).then(function (ph) { it.photos = ph; return it; });
+      })).then(function (items) {
+        return Store.all().then(function (cur) {
+          var byId = {};
+          cur.forEach(function (c) { byId[c.id] = c; });
+          return tx('readwrite', function (s) {
+            if (mode === 'replace') s.clear();
+            items.forEach(function (it) {
+              var old = byId[it.id];
+              if (mode === 'replace' || !old || (it.updatedAt || 0) >= (old.updatedAt || 0)) s.put(it);
+            });
+          }).then(function () { return items.length; });
+        });
+      });
     }
   };
+
+  function blobToDataURL(b) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = function () { reject(r.error); };
+      r.readAsDataURL(b);
+    });
+  }
 
   // 端末のストレージが勝手に消されにくくする（対応ブラウザのみ）
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
