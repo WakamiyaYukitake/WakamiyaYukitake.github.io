@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Hikkoshi — 持ち物管理</title>
+  <meta name="description" content="熊本→東京の引っ越しと、東京での家具・家電・日用品を管理するアプリ。" />
+  <meta name="theme-color" content="#2f6f5e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="持ち物管理" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>持ち物管理</h1>
+    <span id="count" class="count"></span>
+  </header>
+
+  <main>
+    <!-- 入力フォーム -->
+    <section id="view-input" class="view active">
+      <form id="item-form" autocomplete="off">
+        <input type="hidden" name="id" />
+
+        <div class="card">
+          <label class="field">
+            <span>名前 <em>*</em></span>
+            <input name="name" required placeholder="例：電子レンジ" />
+          </label>
+
+          <div class="field">
+            <span>カテゴリ</span>
+            <div class="chips" id="category-chips"></div>
+          </div>
+
+          <div class="field">
+            <span>どうする？</span>
+            <div class="chips" id="plan-chips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <span>写真</span>
+            <div class="photos" id="photo-list"></div>
+            <label class="photo-add">
+              ＋ 写真を追加
+              <input type="file" id="photo-input" accept="image/*" multiple hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <label class="field">
+              <span>個数</span>
+              <input name="qty" type="number" inputmode="numeric" min="0" value="1" />
+            </label>
+            <label class="field">
+              <span>重さ (kg)</span>
+              <input name="weight" type="number" inputmode="decimal" step="0.1" min="0" />
+            </label>
+          </div>
+          <div class="field">
+            <span>大きさ (cm)　幅 × 奥行 × 高さ</span>
+            <div class="row three">
+              <input name="w" type="number" inputmode="decimal" placeholder="幅" />
+              <input name="d" type="number" inputmode="decimal" placeholder="奥行" />
+              <input name="h" type="number" inputmode="decimal" placeholder="高さ" />
+            </div>
+          </div>
+          <label class="field">
+            <span>どこにある／置く場所</span>
+            <input name="location" list="location-list" placeholder="例：熊本・キッチン" />
+            <datalist id="location-list"></datalist>
+          </label>
+          <label class="field">
+            <span>価格（円・購入予定額 or 購入額）</span>
+            <input name="price" type="number" inputmode="numeric" min="0" />
+          </label>
+        </div>
+
+        <div class="card">
+          <label class="field">
+            <span>タグ（スペース・読点区切り）</span>
+            <input name="tags" placeholder="例：壊れ物 箱A 優先" />
+          </label>
+          <label class="field">
+            <span>特徴・メモ</span>
+            <textarea name="notes" rows="3" placeholder="色、型番、状態、購入店など"></textarea>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-reset" class="ghost">クリア</button>
+          <button type="submit" class="primary" id="btn-save">保存する</button>
+        </div>
+      </form>
+
+      <h2 class="sub-h">最近登録したもの</h2>
+      <ul id="recent" class="recent"></ul>
+    </section>
+
+    <section id="view-list" class="view">
+      <div class="placeholder">リスト画面（フィルタ・タグ絞り込み）は次の段階で作ります。</div>
+    </section>
+    <section id="view-export" class="view">
+      <div class="placeholder">PDF出力画面は次の段階で作ります。</div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="input" class="active">＋<small>入力</small></button>
+    <button data-view="list">☰<small>リスト</small></button>
+    <button data-view="export">⎙<small>出力</small></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
