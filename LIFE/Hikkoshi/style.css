@@ -228,51 +228,60 @@ table.list td.num, table.list th.num { text-align: right; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* ===== 印刷プレビュー ===== */
+
+/* ===== 画像出力 ===== */
 #print-overlay {
-  position: fixed; inset: 0; z-index: 100; background: #888; overflow: auto;
+  position: fixed; inset: 0; z-index: 100; background: #555; overflow: auto;
   -webkit-overflow-scrolling: touch;
 }
 .print-bar {
-  position: sticky; top: 0; display: flex; gap: 10px; justify-content: space-between;
+  position: sticky; top: 0; z-index: 2; display: flex; gap: 10px;
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--card); border-bottom: 1px solid var(--line);
 }
 .print-bar button { flex: 1; }
-#print-area {
-  background: #fff; color: #111; width: 100%; max-width: 210mm; margin: 12px auto; padding: 12mm 10mm;
-  font-size: 11pt; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+.print-bar button:disabled { opacity: .5; }
+.img-status { color: #fff; text-align: center; font-size: 13px; padding: 10px 12px 0; }
+#img-area { padding: 10px 12px calc(20px + env(safe-area-inset-bottom)); }
+#img-area img {
+  display: block; width: 100%; max-width: 800px; margin: 0 auto 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.4); -webkit-touch-callout: default;
 }
-#print-area h1 { font-size: 16pt; margin: 0 0 2mm; }
-#print-area .meta { color: #555; font-size: 9pt; margin-bottom: 5mm; }
-#print-area table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-#print-area th, #print-area td { border: 1px solid #999; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
-#print-area th { background: #eee; }
-#print-area td.num, #print-area th.num { text-align: right; white-space: nowrap; }
-#print-area tfoot td { font-weight: 700; background: #f5f5f5; }
-.p-items { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
-.p-item { display: flex; gap: 3mm; border: 1px solid #bbb; border-radius: 2mm; padding: 2.5mm; break-inside: avoid; page-break-inside: avoid; }
-.p-item img { width: 28mm; height: 28mm; object-fit: cover; border-radius: 1mm; flex: none; }
-.p-item .noimg { width: 28mm; height: 28mm; background: #eee; flex: none; }
-.p-item b { display: block; font-size: 11pt; }
-.p-item div { font-size: 8.5pt; line-height: 1.45; }
-.p-section { font-size: 12pt; margin: 6mm 0 2mm; border-bottom: 2px solid #333; padding-bottom: 1mm; break-after: avoid; }
-.p-label {
-  border: 1.2mm solid #111; border-radius: 3mm; padding: 6mm; margin-bottom: 6mm;
-  min-height: 125mm; break-inside: avoid; page-break-inside: avoid; display: flex; flex-direction: column;
-}
-.p-label .big { font-size: 110pt; font-weight: 800; line-height: 1; text-align: center; }
-.p-label .to { text-align: center; font-size: 14pt; margin: 2mm 0 4mm; }
-.p-label .tags { text-align: center; font-size: 16pt; font-weight: 700; color: #b00; margin-bottom: 3mm; }
-.p-label ul { columns: 2; font-size: 11pt; margin: 0; padding-left: 5mm; }
-.p-cands td { font-size: 9pt; }
-.p-cands .chosen { font-weight: 700; }
-.p-url { word-break: break-all; font-size: 7.5pt; color: #333; }
 
-@media print {
-  @page { size: A4; margin: 10mm; }
-  body { padding: 0; background: #fff; }
-  #app { display: none !important; }
-  #print-overlay { position: static; background: #fff; overflow: visible; }
-  .print-bar { display: none !important; }
-  #print-area { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+/* 描画用：画面の外ではなく裏側（オーバーレイの下）に置く */
+#render-area { position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none; }
+#render-area:empty { display: none; }
+.page {
+  width: 640px; background: #fff; color: #111; padding: 26px 22px;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 15px; line-height: 1.45;
 }
+.page h1 { font-size: 22px; margin: 0 0 4px; }
+.page .meta { color: #555; font-size: 12px; margin-bottom: 14px; }
+.page .pno { float: right; color: #555; font-size: 12px; }
+.page table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.page th, .page td { border: 1px solid #999; padding: 5px 7px; text-align: left; vertical-align: top; }
+.page th { background: #eee; }
+.page td.num, .page th.num { text-align: right; white-space: nowrap; }
+.page tfoot td { font-weight: 700; background: #f5f5f5; }
+.p-section { font-size: 17px; font-weight: 700; margin: 16px 0 8px; border-bottom: 2px solid #333; padding-bottom: 3px; }
+.p-items { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.p-item { display: flex; gap: 10px; border: 1px solid #bbb; border-radius: 8px; padding: 8px; }
+.p-ph { width: 96px; height: 96px; border-radius: 4px; flex: none; background: #eee center / cover no-repeat; }
+.p-item b { display: block; font-size: 15px; margin-bottom: 2px; }
+.p-item .txt { font-size: 12px; line-height: 1.5; min-width: 0; }
+.p-total { margin-top: 14px; font-weight: 700; }
+.p-label {
+  border: 6px solid #111; border-radius: 14px; padding: 24px; min-height: 820px;
+  display: flex; flex-direction: column;
+}
+.p-label .big { font-size: 200px; font-weight: 800; line-height: 1; text-align: center; }
+.p-label .to { text-align: center; font-size: 22px; margin: 8px 0 14px; }
+.p-label .tags { text-align: center; font-size: 28px; font-weight: 700; color: #b00; margin-bottom: 12px; }
+.p-label ul { margin: 0; padding-left: 24px; font-size: 18px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.p-buy { border: 1px solid #bbb; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.p-buy .head { display: flex; gap: 10px; }
+.p-buy b { font-size: 16px; display: block; }
+.p-buy .txt { font-size: 13px; }
+.p-buy table { margin-top: 8px; font-size: 12px; }
+.p-buy .chosen td { font-weight: 700; background: #eef7f2; }
+.p-url { word-break: break-all; font-size: 10px; color: #333; }

@@ -1,6 +1,6 @@
 /* ネットワーク優先、つながらない時だけキャッシュを使う。
  * （更新がすぐ反映されるように、キャッシュ優先にはしない） */
-var CACHE = 'hikkoshi-v1';
+var CACHE = 'hikkoshi-v2';
 var FILES = ['./', 'index.html', 'style.css', 'store.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon.svg'];
 
 self.addEventListener('install', function (e) {
@@ -13,7 +13,8 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  var origin = new URL(req.url).origin;
+  if (req.method !== 'GET' || (origin !== location.origin && origin !== 'https://cdnjs.cloudflare.com')) return;
   e.respondWith(
     fetch(req).then(function (res) {
       var copy = res.clone();

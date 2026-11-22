@@ -198,8 +198,8 @@
           <span>形式</span>
           <div class="formats" id="format-list"></div>
         </div>
-        <button type="button" class="primary full" id="btn-preview">プレビューしてPDFに出力</button>
-        <small class="hint">プレビュー画面の「印刷 / PDF保存」を押し、iPhoneでは印刷画面上部の共有ボタン →「"ファイル"に保存」で PDF になります。</small>
+        <button type="button" class="primary full" id="btn-preview">画像を作成</button>
+        <small class="hint">作成した画像は「写真に保存」→「画像を保存」でカメラロールに入ります。件数が多いときは数枚に分かれます。</small>
       </div>
 
       <div class="card">
@@ -229,13 +229,17 @@
   <div id="toast" class="toast"></div>
   </div>
 
-  <!-- 印刷プレビュー -->
+  <!-- 画像の描画用（画面には見えない） -->
+  <div id="render-area" aria-hidden="true"></div>
+
+  <!-- 作成した画像 -->
   <div id="print-overlay" hidden>
     <div class="print-bar">
       <button type="button" class="ghost" id="btn-print-close">閉じる</button>
-      <button type="button" class="primary" id="btn-print">印刷 / PDF保存</button>
+      <button type="button" class="primary" id="btn-save-images" disabled>写真に保存</button>
     </div>
-    <div id="print-area"></div>
+    <div id="img-status" class="img-status"></div>
+    <div id="img-area"></div>
   </div>
 
   <script src="store.js"></script>

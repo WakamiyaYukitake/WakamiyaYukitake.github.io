@@ -656,103 +656,216 @@
     var d = new Date();
     return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
   }
-  function head(title, list) {
-    return '<h1>' + esc(title) + '</h1><div class="meta">' + today() + ' 作成 ・ ' + list.length + '件 ・ 条件：' + esc(filterDesc()) + '</div>';
+  function chunk(arr, n) {
+    var out = [];
+    for (var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+    return out.length ? out : [[]];
+  }
+  // 各ページの見出し（ページ番号付き）
+  function pageHead(title, total, i, n) {
+    return (n > 1 ? '<span class="pno">' + (i + 1) + ' / ' + n + '</span>' : '') +
+      '<h1>' + esc(title) + '</h1><div class="meta">' + today() + ' 作成 ・ ' + total + '件 ・ 条件：' + esc(filterDesc()) + '</div>';
+  }
+  function ph(it) {
+    var u = photoUrl(it);
+    return '<div class="p-ph"' + (u ? ' style="background-image:url(\'' + u + '\')"' : '') + '></div>';
+  }
+  function sortByCat(list) {
+    return list.slice().sort(function (a, b) {
+      return catOrder(a.category) - catOrder(b.category) || a.name.localeCompare(b.name, 'ja');
+    });
   }
 
-  function printPhoto(list) {
-    var groups = {};
-    list.forEach(function (it) { var k = it.category || 'その他'; (groups[k] = groups[k] || []).push(it); });
+  // 各形式は { title, pages: [html, ...] } を返す
+  function buildPhoto(list) {
+    list = sortByCat(list);
     var t = totals(list);
-    return head('持ち物一覧', list) +
-      Object.keys(groups).sort(function (a, b) { return catOrder(a) - catOrder(b); }).map(function (k) {
-        return '<div class="p-section">' + esc(k) + '（' + groups[k].length + '）</div><div class="p-items">' +
-          groups[k].map(function (it) {
-            var u = photoUrl(it);
-            var lines = [
-              statusLabel(it) + (it.box ? '　箱 ' + it.box : ''),
-              [it.qty != null ? it.qty + '個' : '', fmtSize(it), it.weight != null ? it.weight + 'kg' : ''].filter(Boolean).join(' / '),
-              it.location, effectivePrice(it) != null ? yen(effectivePrice(it)) : '',
-              (it.tags || []).length ? '#' + it.tags.join(' #') : '', it.notes
-            ].filter(Boolean);
-            return '<div class="p-item">' + (u ? '<img src="' + u + '" />' : '<span class="noimg"></span>') +
-              '<div><b>' + esc(it.name) + '</b>' + lines.map(esc).join('<br>') + '</div></div>';
-          }).join('') + '</div>';
-      }).join('') +
-      '<p style="margin-top:6mm">合計：' + t.count + '件 / ' + t.qty + '個' + (t.kg != null ? ' / ' + t.kg + 'kg' : '') + (t.money != null ? ' / ' + yen(t.money) : '') + '</p>';
+    var pages = chunk(list, 10);
+    return {
+      title: '持ち物一覧',
+      pages: pages.map(function (its, pi) {
+        var html = pageHead('持ち物一覧', list.length, pi, pages.length);
+        var lastCat = null, open = false;
+        its.forEach(function (it) {
+          var cat = it.category || 'その他';
+          if (cat !== lastCat) {
+            if (open) html += '</div>';
+            html += '<div class="p-section">' + esc(cat) + '</div><div class="p-items">';
+            open = true; lastCat = cat;
+          }
+          var lines = [
+            statusLabel(it) + (it.box ? '　箱 ' + it.box : ''),
+            [it.qty != null ? it.qty + '個' : '', fmtSize(it), it.weight != null ? it.weight + 'kg' : ''].filter(Boolean).join(' / '),
+            it.location, effectivePrice(it) != null ? yen(effectivePrice(it)) : '',
+            (it.tags || []).length ? '#' + it.tags.join(' #') : '', it.notes
+          ].filter(Boolean);
+          html += '<div class="p-item">' + ph(it) + '<div class="txt"><b>' + esc(it.name) + '</b>' + lines.map(esc).join('<br>') + '</div></div>';
+        });
+        if (open) html += '</div>';
+        if (pi === pages.length - 1) {
+          html += '<div class="p-total">合計：' + t.count + '件 / ' + t.qty + '個' + (t.kg != null ? ' / ' + t.kg + 'kg' : '') + (t.money != null ? ' / ' + yen(t.money) : '') + '</div>';
+        }
+        return html;
+      })
+    };
   }
 
-  function printMovers(list) {
+  function buildMovers(list) {
     list = list.slice().sort(function (a, b) {
       if (!a.box !== !b.box) return a.box ? -1 : 1; // 箱なしは最後
       return boxSort(a.box || '', b.box || '') || catOrder(a.category) - catOrder(b.category);
     });
     var t = totals(list);
-    return head('家財リスト（熊本 → 東京）', list) +
-      '<table><thead><tr><th class="num">No</th><th>品名</th><th>カテゴリ</th><th class="num">個数</th><th>サイズ(幅×奥×高)</th><th class="num">重さkg</th><th>箱</th><th>運び方</th><th>備考</th></tr></thead><tbody>' +
-      list.map(function (it, i) {
-        return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.category || '') +
-          '</td><td class="num">' + (it.qty == null ? '' : it.qty) + '</td><td>' + fmtSize(it) +
-          '</td><td class="num">' + (it.weight == null ? '' : it.weight) + '</td><td>' + esc(it.box || '') +
-          '</td><td>' + esc(planLabel(it.plan)) + '</td><td>' + esc([(it.tags || []).filter(function (x) { return CAUTION_TAGS.indexOf(x) >= 0; }).join(' '), it.notes].filter(Boolean).join(' ')) + '</td></tr>';
-      }).join('') +
-      '</tbody><tfoot><tr><td></td><td colspan="2">合計 ' + t.count + '件</td><td class="num">' + t.qty + '</td><td></td><td class="num">' + (t.kg == null ? '' : t.kg) + '</td><td colspan="3">段ボール ' +
-      Object.keys(byBox(list)).filter(Boolean).length + '箱</td></tr></tfoot></table>';
+    var pages = chunk(list, 28);
+    var title = '家財リスト（熊本 → 東京）';
+    return {
+      title: '家財リスト',
+      pages: pages.map(function (its, pi) {
+        var start = pi * 28;
+        return pageHead(title, list.length, pi, pages.length) +
+          '<table><thead><tr><th class="num">No</th><th>品名</th><th>カテゴリ</th><th class="num">個数</th><th>サイズ(幅×奥×高)</th><th class="num">kg</th><th>箱</th><th>運び方</th><th>備考</th></tr></thead><tbody>' +
+          its.map(function (it, i) {
+            return '<tr><td class="num">' + (start + i + 1) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.category || '') +
+              '</td><td class="num">' + (it.qty == null ? '' : it.qty) + '</td><td>' + fmtSize(it) +
+              '</td><td class="num">' + (it.weight == null ? '' : it.weight) + '</td><td>' + esc(it.box || '') +
+              '</td><td>' + esc(planLabel(it.plan)) + '</td><td>' +
+              esc([(it.tags || []).filter(function (x) { return CAUTION_TAGS.indexOf(x) >= 0; }).join(' '), it.notes].filter(Boolean).join(' ')) + '</td></tr>';
+          }).join('') + '</tbody>' +
+          (pi === pages.length - 1 ? '<tfoot><tr><td></td><td colspan="2">合計 ' + t.count + '件</td><td class="num">' + t.qty + '</td><td></td><td class="num">' +
+            (t.kg == null ? '' : t.kg) + '</td><td colspan="3">段ボール ' + Object.keys(byBox(list)).filter(Boolean).length + '箱</td></tr></tfoot>' : '') +
+          '</table>';
+      })
+    };
   }
 
-  function printLabels(list) {
+  function buildLabels(list) {
     var g = byBox(list);
     var keys = Object.keys(g).filter(Boolean).sort(boxSort);
-    if (!keys.length) return '<p>段ボールが付いている物がありません。</p>';
-    return keys.map(function (k) {
-      var its = g[k];
-      var caution = {};
-      its.forEach(function (it) { (it.tags || []).forEach(function (t) { if (CAUTION_TAGS.indexOf(t) >= 0) caution[t] = 1; }); });
-      var t = totals(its);
-      return '<div class="p-label"><div class="big">' + esc(k) + '</div>' +
-        '<div class="to">熊本 → 東京　' + t.count + '件 / ' + t.qty + '個' + (t.kg != null ? ' / 約' + t.kg + 'kg' : '') + '</div>' +
-        (Object.keys(caution).length ? '<div class="tags">⚠ ' + esc(Object.keys(caution).join('・')) + '</div>' : '') +
-        '<ul>' + its.map(function (it) { return '<li>' + esc(it.name) + (it.qty > 1 ? ' ×' + it.qty : '') + '</li>'; }).join('') + '</ul></div>';
-    }).join('');
+    return {
+      title: '段ボールラベル',
+      names: keys.map(function (k) { return '箱' + k; }),
+      pages: keys.map(function (k) {
+        var its = g[k];
+        var caution = {};
+        its.forEach(function (it) { (it.tags || []).forEach(function (t) { if (CAUTION_TAGS.indexOf(t) >= 0) caution[t] = 1; }); });
+        var t = totals(its);
+        return '<div class="p-label"><div class="big">' + esc(k) + '</div>' +
+          '<div class="to">熊本 → 東京　' + t.count + '件 / ' + t.qty + '個' + (t.kg != null ? ' / 約' + t.kg + 'kg' : '') + '</div>' +
+          (Object.keys(caution).length ? '<div class="tags">⚠ ' + esc(Object.keys(caution).join('・')) + '</div>' : '') +
+          '<ul>' + its.map(function (it) { return '<li>' + esc(it.name) + (it.qty > 1 ? ' ×' + it.qty : '') + '</li>'; }).join('') + '</ul></div>';
+      })
+    };
   }
 
-  function printShopping(list) {
+  function buildShopping(list) {
+    list = sortByCat(list);
     var total = 0, undecided = 0;
-    var rows = list.map(function (it, i) {
-      var p = effectivePrice(it);
-      if (p != null) total += p; else undecided++;
-      var u = photoUrl(it);
-      var cands = (it.candidates || []).map(function (c) {
-        return '<tr class="' + (c.chosen ? 'chosen' : '') + '"><td>' + (c.chosen ? '★ ' : '') + esc(c.name) + '</td><td class="num">' + yen(c.price) +
-          '</td><td>' + esc(c.note || '') + (c.url ? '<div class="p-url">' + esc(c.url) + '</div>' : '') + '</td></tr>';
-      }).join('');
-      return '<div class="p-item" style="display:block;margin-bottom:3mm">' +
-        '<div style="display:flex;gap:3mm">' + (u ? '<img src="' + u + '" />' : '') +
-        '<div><b>□ ' + (i + 1) + '. ' + esc(it.name) + '</b>' +
-        esc([it.category, statusLabel(it), p != null ? '予定 ' + yen(p) : '価格未定'].filter(Boolean).join(' / ')) +
-        (it.spaceNote ? '<br>置き場所：' + esc(it.spaceNote) : '') + (fmtSize(it) ? '<br>サイズ：' + fmtSize(it) : '') +
-        (it.notes ? '<br>' + esc(it.notes) : '') + '</div></div>' +
-        (cands ? '<table class="p-cands" style="margin-top:2mm"><thead><tr><th>候補</th><th class="num">価格</th><th>メモ・URL</th></tr></thead><tbody>' + cands + '</tbody></table>' : '') +
-        '</div>';
-    }).join('');
-    return head('東京で買う物リスト', list) +
-      '<p><b>予算合計：' + yen(total) + '</b>' + (undecided ? '（ほか価格未定 ' + undecided + '件）' : '') + '</p>' + rows;
+    list.forEach(function (it) { var p = effectivePrice(it); if (p != null) total += p; else undecided++; });
+    var pages = chunk(list, 5);
+    return {
+      title: '買い物リスト',
+      pages: pages.map(function (its, pi) {
+        var html = pageHead('東京で買う物リスト', list.length, pi, pages.length);
+        if (pi === 0) html += '<p style="margin:0 0 12px;font-size:17px"><b>予算合計：' + yen(total) + '</b>' + (undecided ? '（ほか価格未定 ' + undecided + '件）' : '') + '</p>';
+        return html + its.map(function (it, i) {
+          var p = effectivePrice(it);
+          var cands = (it.candidates || []).map(function (c) {
+            return '<tr class="' + (c.chosen ? 'chosen' : '') + '"><td>' + (c.chosen ? '★ ' : '') + esc(c.name) + '</td><td class="num">' + yen(c.price) +
+              '</td><td>' + esc(c.note || '') + (c.url ? '<div class="p-url">' + esc(c.url) + '</div>' : '') + '</td></tr>';
+          }).join('');
+          return '<div class="p-buy"><div class="head">' + ph(it) + '<div class="txt">' +
+            '<b>□ ' + (pi * 5 + i + 1) + '. ' + esc(it.name) + '</b>' +
+            esc([it.category, statusLabel(it), p != null ? '予定 ' + yen(p) : '価格未定'].filter(Boolean).join(' / ')) +
+            (it.spaceNote ? '<br>置き場所：' + esc(it.spaceNote) : '') + (fmtSize(it) ? '<br>サイズ：' + fmtSize(it) : '') +
+            (it.notes ? '<br>' + esc(it.notes) : '') + '</div></div>' +
+            (cands ? '<table><thead><tr><th>候補</th><th class="num">価格</th><th>メモ・URL</th></tr></thead><tbody>' + cands + '</tbody></table>' : '') +
+            '</div>';
+        }).join('');
+      })
+    };
+  }
+
+  // --- HTML → 画像 ---
+  var H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  function loadH2C() {
+    if (window.html2canvas) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = H2C_URL;
+      s.onload = resolve;
+      s.onerror = function () { s.remove(); reject(new Error('画像作成の部品を読み込めませんでした。通信状態を確認してもう一度試してください。')); };
+      document.head.appendChild(s);
+    });
+  }
+  function renderPage(html) {
+    var area = $('render-area');
+    area.innerHTML = '<div class="page">' + html + '</div>';
+    var page = area.firstChild;
+    return html2canvas(page, {
+      scale: 2, backgroundColor: '#ffffff', logging: false,
+      windowWidth: 640, scrollX: 0, scrollY: 0
+    }).then(function (canvas) {
+      return new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.9); });
+    });
+  }
+
+  var outFiles = [];
+  var outUrls = [];
+  function clearOutput() {
+    outUrls.forEach(URL.revokeObjectURL);
+    outUrls = []; outFiles = [];
+    $('img-area').innerHTML = '';
   }
 
   $('btn-preview').onclick = function () {
     var list = exportItems();
     if (!list.length) { toast('対象がありません'); return; }
-    var html = { photo: printPhoto, movers: printMovers, labels: printLabels, shopping: printShopping }[ex.format](list);
-    $('print-area').innerHTML = html;
+    var doc = { photo: buildPhoto, movers: buildMovers, labels: buildLabels, shopping: buildShopping }[ex.format](list);
+    var d = new Date();
+    var stamp = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    clearOutput();
+    $('btn-save-images').disabled = true;
     $('print-overlay').hidden = false;
     $('print-overlay').scrollTop = 0;
+    var status = $('img-status');
+    status.textContent = '準備中…';
+    loadH2C().then(function () {
+      return doc.pages.reduce(function (p, html, i) {
+        return p.then(function () {
+          status.textContent = '画像を作成中… ' + (i + 1) + ' / ' + doc.pages.length;
+          return renderPage(html).then(function (blob) {
+            var name = doc.names ? doc.title + '_' + doc.names[i] : doc.title + (doc.pages.length > 1 ? '_' + (i + 1) : '');
+            var file = new File([blob], name + '_' + stamp + '.jpg', { type: 'image/jpeg' });
+            outFiles.push(file);
+            var u = URL.createObjectURL(file);
+            outUrls.push(u);
+            var img = document.createElement('img');
+            img.src = u; img.alt = name;
+            $('img-area').appendChild(img);
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      $('render-area').innerHTML = '';
+      status.textContent = outFiles.length + '枚できました。「写真に保存」→「' + (outFiles.length > 1 ? outFiles.length + '枚の画像を保存' : '画像を保存') + '」でカメラロールへ（画像の長押しでも保存できます）';
+      $('btn-save-images').disabled = false;
+    }).catch(function (err) {
+      $('render-area').innerHTML = '';
+      status.textContent = '作成に失敗しました：' + (err && err.message || err);
+    });
   };
-  $('btn-print-close').onclick = function () { $('print-overlay').hidden = true; };
-  $('btn-print').onclick = function () {
-    var imgs = Array.prototype.slice.call($('print-area').querySelectorAll('img'));
-    Promise.all(imgs.map(function (im) {
-      return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; });
-    })).then(function () { window.print(); });
+  $('btn-print-close').onclick = function () { $('print-overlay').hidden = true; clearOutput(); };
+  $('btn-save-images').onclick = function () {
+    if (!outFiles.length) return;
+    if (navigator.canShare && navigator.canShare({ files: outFiles })) {
+      navigator.share({ files: outFiles }).catch(function () {});
+    } else {
+      outFiles.forEach(function (f, i) {
+        var a = document.createElement('a');
+        a.href = outUrls[i]; a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    }
   };
 
   // --- バックアップ ---
@@ -818,5 +931,5 @@
   resetForm();
   renderFormats();
   showView('input');
-  load();
+  Store.migrate().catch(function () {}).then(load);
 })();
