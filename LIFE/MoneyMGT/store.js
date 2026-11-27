@@ -134,22 +134,26 @@
     return addMonthsClamped(cycleBase, offset, card.paymentDay || 27);
   }
 
-  /* サブスク sub の請求日のうち、実際の引き落とし日（card 経由）が [start, end] に入るものを
-   * 全て返す（同じ月内で重複しないよう settle 日付でユニーク化）。monthEvents / cardMonthlyTotals で共用。 */
-  function subscriptionSettleDatesInRange(sub, card, start, end) {
+  /* サブスク sub の毎月の請求のうち、field で選んだ日付が [start, end] に入るものを全て返す。
+   * field='date'：カードに請求される日（請求日）／ field='settleDate'：実際に口座から引き落とされる日。
+   * settle は charge と同じ月かそれより後にしかならないので、start の4ヶ月前（締め日ロールオーバー+1ヶ月、
+   * 支払月オフセット最大+3ヶ月の目安）から end まで毎月の請求日候補を順に調べる。
+   * accountBalance / upcomingEvents / monthEvents / cardMonthlyTotals で共用。 */
+  function subscriptionDatesInRange(sub, card, field, start, end) {
     var results = [];
     var seen = {};
-    /* settle は charge と同じ月かそれより後にしかならないので、対象範囲より
-     * 最大4ヶ月前までの請求日候補を洗い出す（締め日ロールオーバー+1ヶ月、支払月オフセット最大+3ヶ月の目安）。 */
-    for (var back = 0; back <= 4; back++) {
-      var chargeMonth = addMonthsClamped(start, -back, 1);
-      var charge = addMonthsClamped(chargeMonth, 0, sub.billingDay);
-      if (cmpDate(charge, sub.startDate) < 0) continue;
-      var settle = computeCardSettleDate(charge, card);
-      if (cmpDate(settle, start) >= 0 && cmpDate(settle, end) <= 0 && !seen[settle]) {
-        seen[settle] = true;
-        results.push(settle);
+    var month = addMonthsClamped(start, -4, 1);
+    for (var guard = 0; guard < 600; guard++) {
+      var charge = addMonthsClamped(month, 0, sub.billingDay);
+      if (cmpDate(charge, end) > 0) break;
+      if (cmpDate(charge, sub.startDate) >= 0) {
+        var d = field === 'date' ? charge : computeCardSettleDate(charge, card);
+        if (cmpDate(d, start) >= 0 && cmpDate(d, end) <= 0 && !seen[d]) {
+          seen[d] = true;
+          results.push(d);
+        }
       }
+      month = addMonthsClamped(month, 1, 1);
     }
     return results;
   }
@@ -554,11 +558,12 @@
 
     /* ---------- 残高計算 ---------- */
 
-    /* asOf 時点までに確定している入出（実績のみ）で口座残高を求める。
+    /* asOf 時点までの入出金で口座残高を求める（基準日 baseDate 以降の分を基準残高に加減算）。
      * dateField='settleDate'（省略時・実際の口座残高）：実際に口座から動く日で判定する。
      * dateField='date'（実質残高）：買った日／稼いだ日など、その出来事が起きた日で判定する。
-     * どちらも「予定」ステータスの取引は含めない（それはこの切り替えとは別の話）。 */
-    accountBalance: function (accountId, asOf, dateField) {
+     * サブスクの請求も、基準日〜asOf の間に来ているぶんを同じ基準で差し引く。
+     * includePlanned=true なら「予定」ステータスの取引も含める（省略時は確定分だけ）。 */
+    accountBalance: function (accountId, asOf, dateField, includePlanned) {
       var field = dateField === 'date' ? 'date' : 'settleDate';
       var acc = this.getAccount(accountId);
       if (!acc) return 0;
@@ -566,18 +571,26 @@
       if (cmpDate(acc.baseDate, asOf) > 0) return total;
 
       this.data.transactions.forEach(function (t) {
-        if (t.accountId !== accountId || t.status === 'planned') return;
+        if (t.accountId !== accountId) return;
+        if (!includePlanned && t.status === 'planned') return;
         var d = t[field];
         if (cmpDate(d, acc.baseDate) < 0 || cmpDate(d, asOf) > 0) return;
         total += t.type === 'expense' ? -t.amount : t.amount;
       });
+
+      var cards = this.data.cards;
+      this.data.subscriptions.forEach(function (s) {
+        if (!s.active || s.accountId !== accountId) return;
+        var card = s.cardId ? (cards.filter(function (c) { return c.id === s.cardId; })[0] || null) : null;
+        total -= subscriptionDatesInRange(s, card, field, acc.baseDate, asOf).length * s.amount;
+      });
       return total;
     },
 
-    totalBalance: function (asOf, dateField) {
+    totalBalance: function (asOf, dateField, includePlanned) {
       var self = this;
       return this.activeAccounts().reduce(function (sum, a) {
-        return sum + self.accountBalance(a.id, asOf, dateField);
+        return sum + self.accountBalance(a.id, asOf, dateField, includePlanned);
       }, 0);
     },
 
@@ -605,28 +618,20 @@
         }
       });
 
+      var tomorrow = addDays(today, 1);
       this.data.subscriptions.forEach(function (s) {
         if (!s.active) return;
-        var cursor = cmpDate(s.startDate, today) > 0 ? s.startDate : today;
-        var charge = addMonthsClamped(cursor, 0, s.billingDay);
-        if (cmpDate(charge, cursor) < 0) charge = addMonthsClamped(charge, 1, s.billingDay);
-        var guard = 0;
-        while (guard < 60) {
-          var settle = computeCardSettleDate(charge, s.cardId ? findCard(s.cardId) : null);
-          var eventDate = field === 'date' ? charge : settle;
-          if (cmpDate(eventDate, horizonEnd) > 0) break;
-          if (cmpDate(eventDate, today) > 0) {
-            events.push({
-              date: eventDate,
-              label: 'サブスク：' + s.name,
-              amount: -s.amount,
-              accountId: s.accountId,
-              kind: 'subscription'
-            });
-          }
-          charge = addMonthsClamped(charge, 1, s.billingDay);
-          guard++;
-        }
+        var card = s.cardId ? findCard(s.cardId) : null;
+        /* 請求日が今日以前でも、引き落としが明日以降のぶん（締め日・支払日の関係）も拾う */
+        subscriptionDatesInRange(s, card, field, tomorrow, horizonEnd).forEach(function (d) {
+          events.push({
+            date: d,
+            label: 'サブスク：' + s.name,
+            amount: -s.amount,
+            accountId: s.accountId,
+            kind: 'subscription'
+          });
+        });
       });
 
       events.sort(function (a, b) { return cmpDate(a.date, b.date); });
@@ -662,18 +667,9 @@
       this.data.subscriptions.forEach(function (s) {
         if (!s.active) return;
         var card = s.cardId ? findCard(s.cardId) : null;
-        if (field === 'date') {
-          /* 実質残高：締め日ロールオーバーを気にせず、素直にこの月の請求日（カードに計上される日）だけ見る */
-          var charge = addMonthsClamped(start, 0, s.billingDay);
-          if (cmpDate(charge, s.startDate) >= 0) {
-            events.push({ date: charge, label: 'サブスク：' + s.name, amount: -s.amount, accountId: s.accountId, kind: 'subscription' });
-          }
-        } else {
-          /* 実際の口座残高：カードの締め日・支払日を経た実際の引き落とし日を探す（月をまたぐことがある） */
-          subscriptionSettleDatesInRange(s, card, start, end).forEach(function (settle) {
-            events.push({ date: settle, label: 'サブスク：' + s.name, amount: -s.amount, accountId: s.accountId, kind: 'subscription' });
-          });
-        }
+        subscriptionDatesInRange(s, card, field, start, end).forEach(function (d) {
+          events.push({ date: d, label: 'サブスク：' + s.name, amount: -s.amount, accountId: s.accountId, kind: 'subscription' });
+        });
       });
 
       events.sort(function (a, b) { return cmpDate(a.date, b.date); });
@@ -703,7 +699,7 @@
       this.data.subscriptions.forEach(function (s) {
         if (!s.active || !s.cardId || !totals[s.cardId]) return;
         var card = cards.filter(function (c) { return c.id === s.cardId; })[0] || null;
-        var occurrences = subscriptionSettleDatesInRange(s, card, start, end);
+        var occurrences = subscriptionDatesInRange(s, card, 'settleDate', start, end);
         totals[s.cardId].confirmed += occurrences.length * s.amount;
       });
 
@@ -716,11 +712,11 @@
     /* 特定の1日・特定の口座の残高。
      * dateField='date'（実質残高）：買った日／稼いだ日にその場で口座に反映されたものとして計算する。
      * dateField='settleDate'（省略時・実際の口座残高）：実際に口座から引き落とされる／振り込まれる日で計算する。
-     * どちらも「予定」ステータスの取引を含める（未確定かどうかはこの切り替えとは別の話のため）。 */
+     * どちらも未確定（「予定」ステータス）の収入・支出も含めて計算する。 */
     accountBalanceOnDate: function (accountId, dateStr, dateField) {
       var today = todayStr();
-      if (cmpDate(dateStr, today) <= 0) return this.accountBalance(accountId, dateStr, dateField);
-      var total = this.accountBalance(accountId, today, dateField);
+      if (cmpDate(dateStr, today) <= 0) return this.accountBalance(accountId, dateStr, dateField, true);
+      var total = this.accountBalance(accountId, today, dateField, true);
       var events = this.upcomingEvents(daysBetween(today, dateStr), dateField);
       events.forEach(function (ev) {
         if (ev.accountId !== accountId || cmpDate(ev.date, dateStr) > 0) return;

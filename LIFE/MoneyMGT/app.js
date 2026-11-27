@@ -5,7 +5,7 @@
   var S = MoneyStore.load();
   var U = MoneyStore.util;
 
-  var APP_VERSION = 'v2.1.0';
+  var APP_VERSION = 'v2.2.0';
   var ACCOUNT_COLORS = ['#3ea6ff', '#ff8a3d', '#4cd08a', '#c792ea', '#ffd166', '#ef476f'];
   /* 外貨サブスク用の概算レート（1通貨あたり円）。ユーザーが選んだときの初期値で、後から自由に編集できる。 */
   var FX_PRESETS = { JPY: 1, USD: 150, EUR: 160, GBP: 190, KRW: 0.11, CNY: 21, AUD: 100 };
