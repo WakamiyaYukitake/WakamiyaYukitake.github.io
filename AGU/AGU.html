@@ -11,6 +11,68 @@
 <script>
 MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] }, chtml: { scale: 0.95 } };
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var KEY = '4dd75b08-4f1a-463d-a5ac-c4b6e9da8cc8';
+  var MAIL = 'bb35521047@gmail.com', SUBJ = '[AGU 2026 poster] New question';
+  var form = document.querySelector('#contact form');
+  if (!form) return;
+  var ok = document.getElementById('sentMsg');
+  var warn = document.createElement('div');
+  warn.className = 'sent';
+  warn.style.cssText = 'background:#fff7e6;border-color:#e8a317';
+  ok.parentNode.insertBefore(warn, ok.nextSibling);
+
+  function timed(url, opt) {
+    var c = new AbortController();
+    var t = setTimeout(function () { c.abort(); }, 8000);
+    opt.signal = c.signal;
+    return fetch(url, opt).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function viaWeb3(d) {
+    if (!KEY || KEY === 'PASTE_KEY_HERE') return Promise.reject(new Error('nokey'));
+    var fd = new FormData();
+    fd.append('access_key', KEY);
+    fd.append('subject', SUBJ);
+    fd.append('name', d.name);
+    fd.append('email', d.email);
+    fd.append('affiliation', d.aff);
+    fd.append('message', d.msg);
+    return timed('https://api.web3forms.com/submit', { method: 'POST', headers: { Accept: 'application/json' }, body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.success) throw new Error('web3forms'); });
+  }
+  function viaFS(d) {
+    return timed('https://formsubmit.co/ajax/' + MAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name: d.name, email: d.email, affiliation: d.aff, message: d.msg, _subject: SUBJ, _template: 'table' })
+    }).then(function (r) { if (!r.ok) throw new Error('formsubmit'); return r.json(); })
+      .then(function (j) { if (j && j.success === 'false') throw new Error('formsubmit'); });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(form);
+    if (fd.get('_honey')) return;
+    var d = { name: fd.get('name'), email: fd.get('email'), aff: fd.get('affiliation') || '', msg: fd.get('message') };
+    var btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    viaWeb3(d).catch(function () { return viaFS(d); }).then(function () {
+      warn.classList.remove('show');
+      ok.classList.add('show');
+      form.reset();
+    }).catch(function () {
+      var body = 'Name: ' + d.name + '\nEmail: ' + d.email + '\nAffiliation: ' + d.aff + '\n\n' + d.msg;
+      var href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(SUBJ) + '&body=' + encodeURIComponent(body);
+      warn.innerHTML = '<span class="en">The form service is temporarily down. Please send your message by email: <a href="' + href + '">open my email app</a> (or write to ' + MAIL + ').</span><span class="ja">フォームが一時的に使えません。メールで送信してください：<a href="' + href + '">メールアプリを開く</a>（または ' + MAIL + ' 宛）</span>';
+      warn.classList.add('show');
+      ok.classList.remove('show');
+      location.href = href;
+    }).then(function () { btn.disabled = false; });
+  });
+});
+</script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 <style>
   :root { --blue: #0073bc; --blue-d: #005a94; --blue-l: #e8f2fa; --ink: #1a1a1a; --muted: #555; --line: #cfd8e0; }
