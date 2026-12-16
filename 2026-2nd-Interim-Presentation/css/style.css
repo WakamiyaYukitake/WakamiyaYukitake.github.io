@@ -46,13 +46,13 @@ a:hover{color:var(--blue-deep)}
   font-size:clamp(1.1rem,1.75vw,1.6rem);
 }
 .side .qr{text-align:center;font-size:.72rem;line-height:1.4;letter-spacing:.04em}
-.side .qr img{display:block;width:clamp(84px,8.5vw,128px);height:auto;background:#fff;margin:0 auto .35rem;image-rendering:pixelated}
+.side .qr img{display:block;width:clamp(84px,8.5vw,128px);height:auto;margin:0 auto .35rem;image-rendering:pixelated}
 
 .main-col{min-width:0;padding-right:clamp(0px,2vw,26px);display:flex;flex-direction:column}
 .mobile-head{display:none}
 
 /* ---------- 上部タブ（スライドの「背景・目的／解析方法／…」） ---------- */
-.tabs-wrap{position:sticky;top:0;z-index:40;background:var(--blue)}
+.tabs-wrap{position:sticky;top:0;z-index:40;background:var(--blue);padding-bottom:.85rem;box-shadow:0 3px 8px rgba(3,40,80,.25)}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
@@ -61,8 +61,9 @@ a:hover{color:var(--blue-deep)}
   font-weight:800;font-size:.95rem;line-height:1.5;border-radius:0 0 8px 8px;
 }
 .tab:hover{background:#e6f2fb;color:#000}
-.tab[aria-current="true"]{background:transparent;color:#fff;box-shadow:inset 0 -3px 0 #fff}
+.tab[aria-current="true"]{background:var(--blue-deep);color:#fff}
 
+html{scroll-padding-top:4.6rem}
 .panel{background:#fff;flex:1}
 .sec{padding:clamp(1.2rem,3vw,2.4rem) clamp(1rem,3.4vw,3rem) clamp(1.6rem,3.6vw,3rem)}
 .sec + .sec{border-top:10px solid var(--tint-2)}
@@ -128,10 +129,10 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:
 /* ---------- 動画フレーム（スライドの見た目のまま） ---------- */
 .slide{margin:1.5rem auto;max-width:960px}
 .slide .frame{
-  position:relative;aspect-ratio:16/9;background:#0b1b2a;border-radius:8px;overflow:hidden;
+  position:relative;background:#fff;border-radius:8px;overflow:hidden;
   border:3px solid var(--blue);box-shadow:0 8px 26px rgba(5,60,110,.28);
 }
-.slide video,.slide img{width:100%;height:100%;display:block;object-fit:contain;background:#fff}
+.slide video,.slide img{width:100%;height:auto;display:block;background:#fff}
 .slide figcaption{margin-top:.6rem;text-align:center;font-size:.9rem;color:var(--muted);line-height:1.65}
 .slide figcaption b{color:var(--ink)}
 .slide.plain .frame{background:#fff}
@@ -241,7 +242,9 @@ summary{cursor:pointer;font-weight:800;color:var(--accent);padding:.55rem 0;line
 summary::marker{color:var(--accent)}
 details > :last-child{margin-bottom:1rem}
 
-.eq{overflow-x:auto;overflow-y:hidden;padding:.2rem 0;margin:.4rem 0;text-align:center;max-width:100%}
+.eq{padding:.2rem 0;margin:.4rem 0;text-align:center;max-width:100%}
+.eq mjx-container,.formula mjx-container[display="true"]{max-width:100%;margin:.3rem 0!important}
+.eq mjx-container svg,.formula mjx-container[display="true"] svg{max-width:100%;height:auto}
 .legend-dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;font-size:.92rem;margin:.5rem 0 1rem;line-height:1.6}
 .legend-dl dt{font-weight:700;text-align:right;color:var(--accent)}
 .legend-dl dd{margin:0}
@@ -263,8 +266,9 @@ details > :last-child{margin-bottom:1rem}
 
 /* ---------- 参考文献 ---------- */
 .refs{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.55rem}
-.refs li{margin:0;display:grid;grid-template-columns:2.6rem 1fr;gap:.2rem;line-height:1.75;font-size:.95rem}
-.refs .no{font-weight:800;color:var(--accent)}
+.refs li{margin:0;display:grid;grid-template-columns:3.4rem 1fr;gap:.2rem;line-height:1.75;font-size:.95rem;padding:.1rem .3rem;border-radius:6px}
+.refs li:target{background:#e6f2fb}
+.refs .no{font-weight:800;color:var(--accent);white-space:nowrap}
 .refs .en{font-size:.92rem}
 .refs a{word-break:break-all}
 
@@ -323,7 +327,7 @@ details > :last-child{margin-bottom:1rem}
   h3{border-radius:999px;padding-left:1rem}
   .legend-dl{grid-template-columns:1fr}
   .legend-dl dt{text-align:left}
-  .refs li{grid-template-columns:2.2rem 1fr}
+  .refs li{grid-template-columns:3rem 1fr}
 }
 @media print{
   .side,.tabs-wrap,.totop,.cta,.form,dialog{display:none!important}
