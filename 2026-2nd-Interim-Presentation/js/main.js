@@ -226,13 +226,13 @@
     ev.preventDefault();
     if (busy) return;
     var fd = new FormData(form);
-    if (fd.get('website')) { say('ok', '送信が完了しました．'); form.reset(); return; } // ボット：何もしない
+    if (fd.get('website')) { say('ok', '送信が完了しました。'); form.reset(); return; } // ボット：何もしない
     var msg = String(fd.get('message') || '').trim();
     var email = String(fd.get('email') || '').trim();
-    if (!msg) { say('ng', '内容をご入力ください．'); elMsg.focus(); return; }
-    if (msg.length > 3000) { say('ng', '内容は3000字以内でご入力ください．'); elMsg.focus(); return; }
-    if (!email) { say('ng', 'メールアドレスをご入力ください．'); $('#fb-email').focus(); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('ng', 'メールアドレスの形式をご確認ください．'); $('#fb-email').focus(); return; }
+    if (!msg) { say('ng', '内容をご入力ください。'); elMsg.focus(); return; }
+    if (msg.length > 3000) { say('ng', '内容は3000字以内でご入力ください。'); elMsg.focus(); return; }
+    if (!email) { say('ng', 'メールアドレスをご入力ください。'); $('#fb-email').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('ng', 'メールアドレスの形式をご確認ください。'); $('#fb-email').focus(); return; }
 
     var item = {
       id: uid(),
@@ -246,16 +246,16 @@
     boxAdd(item);           // 先に端末へ保存（通信が失敗しても失われない）
     hideFallback();
     lock(true);
-    say('', '送信しています．そのままお待ちください…');
+    say('', '送信しています。そのままお待ちください…');
     var ok = false;
     try { ok = await deliver(item, function (n) { say('', '送信を確認しています…（' + n + '回目）'); }); } catch (e) { ok = false; }
     lock(false);
     if (ok) {
       boxRemove(item.id);
       form.reset(); elLen.textContent = '0';
-      say('ok', '送信が完了しました．ご意見をありがとうございます．受付番号：' + item.id);
+      say('ok', '送信が完了しました。ご意見をありがとうございます。受付番号：' + item.id);
     } else {
-      say('ng', '送信を確認できませんでした．');
+      say('ng', '送信を確認できませんでした。');
       showFallback(item);
     }
   });
@@ -265,28 +265,28 @@
     var id = elFallback.dataset.id;
     var item = loadBox().filter(function (x) { return x.id === id; })[0];
     if (!item) { hideFallback(); return; }
-    lock(true); say('', '再送しています．そのままお待ちください…');
+    lock(true); say('', '再送しています。そのままお待ちください…');
     var ok = false;
     try { ok = await deliver(item); } catch (e) { ok = false; }
     lock(false);
     if (ok) {
       boxRemove(item.id); hideFallback();
       form.reset(); elLen.textContent = '0';
-      say('ok', '送信が完了しました．ご意見をありがとうございます．受付番号：' + item.id);
+      say('ok', '送信が完了しました。ご意見をありがとうございます。受付番号：' + item.id);
     } else {
-      say('ng', 'まだ送信を確認できません．メールで送るか，内容をコピーして別の方法でお送りください．');
+      say('ng', 'まだ送信を確認できません。メールで送るか、内容をコピーして別の方法でお送りください。');
     }
   });
 
   elCopy.addEventListener('click', function () {
     var text = elBox.value;
-    var done = function () { say('ok', '内容をコピーしました．メールなどに貼り付けてお送りください．'); };
+    var done = function () { say('ok', '内容をコピーしました。メールなどに貼り付けてお送りください。'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { legacyCopy(); });
     } else { legacyCopy(); }
     function legacyCopy() {
       elBox.style.display = 'block'; elBox.select();
-      try { document.execCommand('copy'); done(); } catch (e) { say('ng', '下の欄の内容を選択してコピーしてください．'); }
+      try { document.execCommand('copy'); done(); } catch (e) { say('ng', '下の欄の内容を選択してコピーしてください。'); }
     }
   });
 
@@ -303,10 +303,10 @@
     }
     var rest = loadBox();
     if (rest.length) {
-      say('ng', '前回送信できなかった内容が' + rest.length + '件残っています．');
+      say('ng', '前回送信できなかった内容が' + rest.length + '件残っています。');
       showFallback(rest[rest.length - 1]);
     } else if (list.length) {
-      say('ok', '前回送信できなかった内容を，今回送信しました．');
+      say('ok', '前回送信できなかった内容を、今回送信しました。');
     }
   })();
 })();

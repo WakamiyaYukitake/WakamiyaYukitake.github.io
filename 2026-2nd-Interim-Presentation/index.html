@@ -33,7 +33,7 @@ window.MathJax = {
   </aside>
 
   <div class="main-col">
-    <div class="mobile-head">PLATEAUと粒子法を用いた都市部における氾濫被害リスク評価</div>
+    <div class="mobile-head"><span class="ln">PLATEAUと粒子法を用いた</span><span class="ln">都市部における氾濫被害リスク評価</span></div>
 
     <header class="tabs-wrap">
       <nav class="tabs" id="tabs" aria-label="ページ内の移動">
@@ -52,13 +52,13 @@ window.MathJax = {
 <!-- ======================= 概要 ======================= -->
 <section class="sec hero" id="top" data-nav="top" aria-labelledby="h-top">
   <div class="sec-inner">
-    <h1 id="h-top">PLATEAUと粒子法を用いた<br>都市部における氾濫被害リスク評価</h1>
+    <h1 id="h-top"><span class="ln">PLATEAUと粒子法を用いた</span><span class="ln">都市部における氾濫被害リスク評価</span></h1>
     <p class="authors">若宮 千武・瀬戸 心太</p>
     <p class="affil">長崎大学 総合生産科学研究科</p>
 
     <h3>概要</h3>
     <p>近年，気候変動の影響により豪雨災害が頻発化・激甚化すると考えられ，人口が集中する都市部では氾濫リスクが高まっている．都市部には，構造種別の異なる多数の建物や車両が混在し，個々の建物にも，壁面のほか，扉や窓といった強度の低い部材がある．そのため，同じ浸水深であっても，被害リスクは構造や部位ごとに異なる．</p>
-    <p>本研究は，3D都市モデルPLATEAUの建物の形状データと属性情報を用いて，粒子法（SPH法）による詳細な都市河川氾濫解析を行い，構造種別や構成部材，浮体の車両といった都市の複合的な要素を考慮した被害リスクを評価するものである．PLATEAU（LOD1）の建築物モデルを壁面粒子として解析に組み込み，壁面の0.5 m四方の粒子が受ける流体力を直接求める．これを，建物の属性から求めた耐力の閾値と照合することで，扉開閉限界から建物倒壊までの5段階で建物被害リスクを評価する．</p>
+    <p>本研究では，3D都市モデルPLATEAUの建物の形状データと属性情報を用いて，粒子法（SPH法）による詳細な都市河川氾濫解析を行い，構造種別や構成部材，浮体の車両といった都市の複合的な要素を考慮した被害リスクを評価することを目的とした．PLATEAU（LOD1）の建築物モデルを壁面粒子として解析に組み込み，壁面の0.5 m四方の粒子が受ける流体力を直接求める．これを，建物の属性から求めた耐力の閾値と照合することで，扉開閉限界から建物倒壊までの5段階で建物被害リスクを評価する．</p>
     <p>熊本市の白川右岸が破堤した場合の井川淵町周辺に適用し，従来法（洪水浸水想定区域図作成マニュアルの評価方法）と比較した結果，従来法では捉えられない，建物ごとの規模や構造種別の違いによる被害リスクの差を評価できた．また，評価の課題を考慮することで，建物倒壊と判定された建物は64棟から30棟となった．さらに，扉・窓や車両，地下道を含むLOD3相当の仮想都市モデルを用いて，部材ごとの被害，車両の漂流，地下道への流入と排水を，一つの解析の中で再現した．</p>
   </div>
 </section>
@@ -426,7 +426,7 @@ window.MathJax = {
 
     <details>
       <summary>格子法との比較と，浸水被害の可視化</summary>
-      <p>PLATEAUを用いた粒子法による河川氾濫解析を行い，氾濫流の挙動や建物に与える影響を求めて，格子法の結果と比較した<a href="#ref-8">[8]</a>．同じ井川淵町周辺を対象とし，国土交通省の浸水ナビ<a href="#ref-ne">[注e]</a>（破堤番号BP070）の結果と同程度の氾濫となるよう，破堤の幅を50 m，高さを5 m，流入速度を1 m/sと調整した．粒子間距離は0.5 m，解析時間は600秒で，建物なし・建物ありのどちらの解析にも約8.5時間を要した．</p>
+      <p>PLATEAUを用いた粒子法による河川氾濫解析を行い，氾濫流の挙動や建物に与える影響を求めて，格子法の結果と比較した<a href="#ref-8">[8]</a>．同じ井川淵町周辺（平成24年7月の九州北部豪雨時に実際に浸水被害が起きた地域<a href="#ref-ne">[注e]</a>）を対象とし，国土交通省の浸水ナビ<a href="#ref-nf">[注f]</a>（破堤番号BP070）の結果と同程度の氾濫となるよう，破堤の幅を50 m，高さを5 m，流入速度を1 m/sと調整した．粒子間距離は0.5 m，解析時間は600秒で，建物なし・建物ありのどちらの解析にも約8.5時間を要した．</p>
       <figure class="slide" id="fig-prev-sph">
         <div class="frame"><video controls playsinline muted loop preload="none" poster="media/prev_plateau_sph.jpg" width="1436" height="998" aria-label="PLATEAUと粒子法による解析結果"><source src="media/prev_plateau_sph.mp4" type="video/mp4"></video></div>
         <figcaption><span class="tag alt">補足動画</span><b>PLATEAUと粒子法</b>　PLATEAUデータと粒子法を用いた解析により，流速や浸水深，建物が受ける流体力を求められた．</figcaption>
@@ -530,7 +530,7 @@ window.MathJax = {
       <li id="ref-5"><span class="no">[5]</span><span>越塚誠一，柴田和也，室谷浩平：粒子法入門，pp. 7-32，丸善出版，2014．</span></li>
       <li id="ref-6"><span class="no">[6]</span><span>後藤仁志：粒子法，pp. 1-27，森北出版，2018．</span></li>
       <li id="ref-7"><span class="no">[7]</span><span class="en">Crespo, A. J. C., Dominguez, J. M., Rogers, B. D., Gómez-Gesteira, M., Longshaw, S., Canelas, R., Vacondio, R., Barreiro, A. and García-Feal, O.: DualSPHysics: Open-source parallel CFD solver based on Smoothed Particle Hydrodynamics (SPH), <i>Computer Physics Communications</i>, 187, pp. 204-216, 2015.</span></li>
-      <li id="ref-8"><span class="no">[8]</span><span>若宮千武，瀬戸心太：PLATEAUを用いた粒子法による河川氾濫解析，水工学講演会論文集，Vol.82，No.16，25-16077，2026．</span></li>
+      <li id="ref-8"><span class="no">[8]</span><span>若宮千武，瀬戸心太：PLATEAUを用いた粒子法による河川氾濫解析，土木学会論文集，Vol.82，No.16，25-16077，2026．</span></li>
     </ol>
     <h3>注・資料</h3>
     <ol class="refs" aria-label="注・資料">
@@ -538,7 +538,8 @@ window.MathJax = {
       <li id="ref-nb"><span class="no">[注b]</span><span>国土交通省 九州地方整備局：白川・緑川 水防災意識社会構築協議会，第1回協議会会議資料（平成29年1月27日），資料2「白川・緑川における現状の水害リスク情報や取り組み情報共有」，<a href="https://www.qsr.mlit.go.jp/kumamoto/site_files/file/river/shirakawa/mizubousaiisikisyakaisaikoutikukyougikai/dai1kai/06siryou2.pdf" target="_blank" rel="noopener">https://www.qsr.mlit.go.jp/kumamoto/site_files/file/river/shirakawa/mizubousaiisikisyakaisaikoutikukyougikai/dai1kai/06siryou2.pdf</a></span></li>
       <li id="ref-nc"><span class="no">[注c]</span><span>国土交通省：地下空間における浸水対策ガイドライン 同 解説〈技術資料〉，<a href="https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/saigai/tisiki/chika/pdf/tech.pdf" target="_blank" rel="noopener">https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/saigai/tisiki/chika/pdf/tech.pdf</a></span></li>
       <li id="ref-nd"><span class="no">[注d]</span><span>国土交通省 水管理・国土保全局 河川環境課 水防企画室，国土技術政策総合研究所 河川研究部 河川研究室：洪水浸水想定区域図作成マニュアル（第4版），2015，<a href="https://www.mlit.go.jp/river/shishin_guideline/pdf/manual_kouzuishinsui_1710.pdf" target="_blank" rel="noopener">https://www.mlit.go.jp/river/shishin_guideline/pdf/manual_kouzuishinsui_1710.pdf</a></span></li>
-      <li id="ref-ne"><span class="no">[注e]</span><span>国土交通省：浸水ナビ，<a href="https://suiboumap.gsi.go.jp" target="_blank" rel="noopener">https://suiboumap.gsi.go.jp</a></span></li>
+      <li id="ref-ne"><span class="no">[注e]</span><span>国土交通省 九州地方整備局 熊本河川国道事務所：白川の過去の水害，<a href="http://www.qsr.mlit.go.jp/kumamoto/river/shirakawa/suigai/" target="_blank" rel="noopener">http://www.qsr.mlit.go.jp/kumamoto/river/shirakawa/suigai/</a></span></li>
+      <li id="ref-nf"><span class="no">[注f]</span><span>国土交通省：浸水ナビ，<a href="https://suiboumap.gsi.go.jp" target="_blank" rel="noopener">https://suiboumap.gsi.go.jp</a></span></li>
     </ol>
   </div>
 </section>
@@ -564,7 +565,7 @@ window.MathJax = {
       <div class="field">
         <label for="fb-email">メールアドレス<span class="req">必須</span></label>
         <input type="email" id="fb-email" name="email" maxlength="200" autocomplete="email" inputmode="email" required>
-        <p class="hint">入力されたメールアドレスは，返信の目的にのみ使用します．</p>
+        <p class="hint">入力されたメールアドレスは、返信の目的にのみ使用します。</p>
       </div>
       <div class="field">
         <label for="fb-msg">質問・アドバイス・アイデアの内容<span class="req">必須</span></label>
@@ -578,7 +579,7 @@ window.MathJax = {
       <div class="status" id="fb-status" role="status" aria-live="polite"></div>
 
       <div class="fallback" id="fb-fallback">
-        <p><strong>送信を確認できませんでした．</strong>入力いただいた内容はこの端末に保存してあり，次にこのページを開いたときに自動で再送します．すぐに確実にお届けしたい場合は，次のいずれかをご利用ください．</p>
+        <p><strong>送信を確認できませんでした。</strong>入力いただいた内容はこの端末に保存してあり、次にこのページを開いたときに自動で再送します。すぐに確実にお届けしたい場合は、次のいずれかをご利用ください。</p>
         <div class="row">
           <button class="btn" type="button" id="fb-retry">もう一度送信する</button>
           <a class="btn ghost" id="fb-mailto" href="#">メールで送る</a>
@@ -586,7 +587,7 @@ window.MathJax = {
         </div>
         <textarea id="fb-copybox" readonly aria-label="送信内容のコピー用" style="display:none"></textarea>
       </div>
-      <noscript><p class="status show ng">フォームの送信にはJavaScriptが必要です．</p></noscript>
+      <noscript><p class="status show ng">フォームの送信にはJavaScriptが必要です。</p></noscript>
     </form>
   </div>
 </section>
@@ -595,7 +596,7 @@ window.MathJax = {
 
     <footer class="foot">
       <p>若宮千武・瀬戸心太　長崎大学 総合生産科学研究科</p>
-      <p><a href="../index.html">トップページへ戻る</a></p>
+      <p><a href="#top">ページの先頭へ戻る</a></p>
     </footer>
   </div>
 </div>

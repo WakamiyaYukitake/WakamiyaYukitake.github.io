@@ -61,7 +61,7 @@ a:hover{color:var(--blue-deep)}
   font-weight:800;font-size:.95rem;line-height:1.5;border-radius:0 0 8px 8px;
 }
 .tab:hover{background:#e6f2fb;color:#000}
-.tab[aria-current="true"]{background:var(--blue-deep);color:#fff}
+.tab[aria-current="true"]{background:var(--blue);color:#fff;box-shadow:inset 0 0 0 2px #fff}
 
 html{scroll-padding-top:4.6rem}
 .panel{background:#fff;flex:1}
@@ -95,10 +95,13 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:
 
 /* ---------- Hero ---------- */
 .hero{padding-top:clamp(1.6rem,4vw,3.2rem)}
+.hero .sec-inner{container-type:inline-size}
+.ln{display:block;white-space:nowrap}
 .hero h1{
   margin:.4rem 0 1rem;text-align:center;color:var(--accent);
-  font-size:clamp(1.7rem,4.2vw,3rem);font-weight:900;letter-spacing:.1em;line-height:1.45;
+  font-size:clamp(1rem,4.6vw,3rem);font-weight:900;letter-spacing:.1em;line-height:1.45;
 }
+@supports (width:1cqw){.hero h1{font-size:clamp(1rem,5.3cqw,3rem)}}
 .hero .event{
   display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.2rem;color:var(--muted);
   font-weight:700;margin:0 0 .4rem;
@@ -327,7 +330,7 @@ details > :last-child{margin-bottom:1rem}
   h3{border-radius:999px;padding-left:1rem}
   .legend-dl{grid-template-columns:1fr}
   .legend-dl dt{text-align:left}
-  .refs li{grid-template-columns:3rem 1fr}
+  .refs li{grid-template-columns:3.4rem 1fr}
 }
 @media print{
   .side,.tabs-wrap,.totop,.cta,.form,dialog{display:none!important}
