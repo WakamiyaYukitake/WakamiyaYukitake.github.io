@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLATEAUと粒子法を用いた都市部における水害被害リスク評価 | 環境計画研究室 第2回中間発表</title>
+<meta name="description" content="環境計画研究室 第2回中間発表（2026.12.17）の発表内容の詳細と，発表スライドの動画．PLATEAUと粒子法（SPH法）を用いた都市部の河川氾濫解析と建物被害リスク評価．若宮千武，瀬戸心太．">
+<meta name="theme-color" content="#077cc8">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PLATEAUと粒子法を用いた都市部における水害被害リスク評価">
+<meta property="og:description" content="環境計画研究室 第2回中間発表（2026.12.17）の発表内容の詳細と，スライド動画．">
+<meta property="og:image" content="https://wakamiyayukitake.github.io/2026-2nd-Interim-Presentation/media/virtual_city_flood.jpg">
+<meta property="og:url" content="https://wakamiyayukitake.github.io/2026-2nd-Interim-Presentation/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23077cc8'/%3E%3Cpath d='M8 38c8-10 14 10 24 0s16-10 24 0' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M8 50c8-10 14 10 24 0s16-10 24 0' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none' },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script defer src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+
+<div class="app">
+  <!-- 左の縦書きタイトル（発表スライドの左帯） -->
+  <aside class="side" aria-hidden="true">
+    <p class="vt">PLATEAUと粒子法を用いた<br>都市部における水害被害リスク評価</p>
+    <div class="qr"><img src="img/qr.png" width="120" height="120" alt=""><span>スマホで開く</span></div>
+  </aside>
+
+  <div class="main-col">
+    <div class="mobile-head">PLATEAUと粒子法を用いた都市部における水害被害リスク評価<small>環境計画研究室 第2回中間発表 2026.12.17</small></div>
+
+    <header class="tabs-wrap">
+      <nav class="tabs" id="tabs" aria-label="ページ内の移動">
+        <a class="tab" href="#top">概要</a>
+        <a class="tab" href="#videos">動画一覧</a>
+        <a class="tab" href="#background">背景・目的</a>
+        <a class="tab" href="#method">解析方法</a>
+        <a class="tab" href="#results">結果・考察</a>
+        <a class="tab" href="#application">応用・展開</a>
+        <a class="tab" href="#summary">まとめ</a>
+        <a class="tab" href="#references">参考文献</a>
+        <a class="tab" href="#feedback">ご意見・ご質問</a>
+      </nav>
+    </header>
+
+    <main class="panel" id="main">
+
+<!-- ======================= 概要 ======================= -->
+<section class="sec hero" id="top" data-nav="top" aria-labelledby="h-top">
+  <div class="sec-inner">
+    <p class="event"><span>環境計画研究室 第2回中間発表</span><span>2026.12.17</span></p>
+    <h1 id="h-top">PLATEAUと粒子法を用いた<br>都市部における水害被害リスク評価</h1>
+    <p class="authors">〇若宮 千武・瀬戸 心太</p>
+    <p class="affil">長崎大学 総合生産科学研究科</p>
+
+    <ul class="chips" aria-label="本研究で考慮する都市の複合的な要素">
+      <li class="chip"><i>1</i>構造種別</li>
+      <li class="chip"><i>2</i>構成部材（扉・窓・壁）</li>
+      <li class="chip"><i>3</i>浮体の車両</li>
+    </ul>
+
+    <p>本ページは，環境計画研究室 第2回中間発表（2026.12.17）の内容を，発表より詳しくまとめたものである．発表で用いたスライドの動画は，いつでも繰り返し視聴できる．発表スライドは動画と画像を重ね合わせて作成しているため，動画は中の映像だけを切り取らず，スライドの見た目のまま収録している．</p>
+
+    <ol class="flow" aria-label="発表の流れ">
+      <li><a href="#background"><b>背景・目的</b>都市部の氾濫リスクと，本研究の目的</a></li>
+      <li><a href="#method"><b>解析方法</b>粒子法（SPH法）と建物被害リスクの判定条件</a></li>
+      <li><a href="#results"><b>結果・考察</b>熊本の解析結果，従来法との比較，精度評価</a></li>
+      <li><a href="#application"><b>応用・展開</b>LOD3相当の仮想都市モデル</a></li>
+    </ol>
+
+    <div class="cta">
+      <a class="btn" href="#videos">スライド動画を見る</a>
+      <a class="btn ghost" href="#feedback">ご意見・ご質問を送る</a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 動画一覧 ======================= -->
+<section class="sec" id="videos" data-nav="videos" aria-labelledby="h-videos">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-videos">スライド動画一覧</h2>
+    <p class="sec-lead">発表スライドをそのまま収録した動画．クリックすると拡大して再生できる．各動画は，該当するセクションにも埋め込んでいる．</p>
+
+    <h3>発表で用いた動画</h3>
+    <ul class="gallery" id="gallery-main">
+      <li><button type="button" class="vcard" data-src="media/result_kumamoto.mp4" data-poster="media/result_kumamoto.jpg" data-title="本評価方法による結果（熊本・井川淵町周辺）" data-loop="1"><span class="th"><img loading="lazy" src="media/result_kumamoto.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">本評価方法による結果<small>流速・浸水深・建物被害リスク</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/compare_conventional.mp4" data-poster="media/compare_conventional.jpg" data-title="本評価方法と従来法の比較" data-loop="1"><span class="th"><img loading="lazy" src="media/compare_conventional.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">本評価方法と従来法の比較<small>判定棟数・底面積と最大流速</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/corrected_result.mp4" data-poster="media/corrected_result.jpg" data-title="課題点を考慮した評価結果" data-loop="1"><span class="th"><img loading="lazy" src="media/corrected_result.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">課題点を考慮した評価結果<small>流体力の補正・衝撃的な流体力の除外・建物内部への浸水</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/virtual_city_intro.mp4" data-poster="media/virtual_city_intro.jpg" data-title="LOD3相当の仮想都市モデル"><span class="th"><img loading="lazy" src="media/virtual_city_intro.jpg" alt=""><span class="play"></span><span class="dur">0:41</span></span><span class="ti">LOD3相当の仮想都市モデル<small>車両・地下道・排水口を含むモデルの紹介</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/virtual_city_flood.mp4" data-poster="media/virtual_city_flood.jpg" data-title="破堤による浸水と，車両・建物の被害"><span class="th"><img loading="lazy" src="media/virtual_city_flood.jpg" alt=""><span class="play"></span><span class="dur">0:40</span></span><span class="ti">破堤による浸水と，車両・建物の被害<small>解析時間120秒を約3倍速で再生</small></span></button></li>
+    </ul>
+
+    <h3>補足資料の動画</h3>
+    <ul class="gallery" id="gallery-sub">
+      <li><button type="button" class="vcard" data-src="media/kumamoto_wall_force.mp4" data-poster="media/kumamoto_wall_force.jpg" data-title="熊本：壁面が受けた流体力" data-loop="1"><span class="th"><img loading="lazy" src="media/kumamoto_wall_force.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">熊本：壁面が受けた流体力<small>補足</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/kumamoto_risk_structure.mp4" data-poster="media/kumamoto_risk_structure.jpg" data-title="熊本：建物被害リスク評価結果" data-loop="1"><span class="th"><img loading="lazy" src="media/kumamoto_risk_structure.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">熊本：建物被害リスク評価結果<small>構造種別によるリスク評価の差</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/kurume_flow.mp4" data-poster="media/kurume_flow.jpg" data-title="久留米：氾濫解析結果（流速・浸水深）" data-loop="1"><span class="th"><img loading="lazy" src="media/kurume_flow.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">久留米：氾濫解析結果<small>流速・浸水深</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/kurume_wall_force.mp4" data-poster="media/kurume_wall_force.jpg" data-title="久留米：壁面が受けた流体力" data-loop="1"><span class="th"><img loading="lazy" src="media/kurume_wall_force.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">久留米：壁面が受けた流体力<small>補足</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/kurume_risk_structure.mp4" data-poster="media/kurume_risk_structure.jpg" data-title="久留米：建物被害リスク評価結果" data-loop="1"><span class="th"><img loading="lazy" src="media/kurume_risk_structure.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">久留米：建物被害リスク評価結果<small>構造種別の構成と被害の内訳</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/kurume_risk.mp4" data-poster="media/kurume_risk.jpg" data-title="久留米：建物被害リスク評価結果（流体力の時間変化を併記）" data-loop="1"><span class="th"><img loading="lazy" src="media/kurume_risk.jpg" alt=""><span class="play"></span><span class="dur">0:06</span></span><span class="ti">久留米：評価結果と流体力の時間変化<small>衝撃的な流体力の影響</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/prev_plateau_sph.mp4" data-poster="media/prev_plateau_sph.jpg" data-title="昨年度：PLATEAUと粒子法による解析結果"><span class="th"><img loading="lazy" src="media/prev_plateau_sph.jpg" alt=""><span class="play"></span><span class="dur">0:12</span></span><span class="ti">昨年度：PLATEAUと粒子法<small>流速・浸水深・建物が受ける流体力</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/prev_velocity_section.mp4" data-poster="media/prev_velocity_section.jpg" data-title="昨年度：流速結果（断面）"><span class="th"><img loading="lazy" src="media/prev_velocity_section.jpg" alt=""><span class="play"></span><span class="dur">0:10</span></span><span class="ti">昨年度：流速結果<small>上空からの流速と断面</small></span></button></li>
+      <li><button type="button" class="vcard" data-src="media/prev_3d_visual.mp4" data-poster="media/prev_3d_visual.jpg" data-title="昨年度：浸水被害の立体的な可視化"><span class="th"><img loading="lazy" src="media/prev_3d_visual.jpg" alt=""><span class="play"></span><span class="dur">0:10</span></span><span class="ti">昨年度：浸水被害の可視化<small>3つの視点からの立体表示</small></span></button></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 背景・目的 ======================= -->
+<section class="sec" id="background" data-nav="background" aria-labelledby="h-bg">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-bg">背景・目的</h2>
+
+    <h3>背景</h3>
+    <p>近年，気候変動の影響により豪雨災害が頻発化・激甚化すると考えられ，人口が集中する都市部における氾濫リスクが急速に高まっている．都市空間には，多数の建造物が密集して立ち並ぶだけでなく，道路上には多くの車両が存在するなど，複雑な要素が混在している．</p>
+    <p>これらの建造物は，木造や鉄筋コンクリート造など，多様な構造種別によって構成されており，それぞれが有する耐力や特性が異なるため，同じ浸水深であっても被害リスク評価は構造ごとに異なったものとなる．さらに，個々の建造物に着目しても，その構成要素は均質ではなく，強固な壁面もあれば，ドアや窓といった開口部の部材も存在する．これら建具などの部材は，構造躯体に比べて耐水圧や衝撃に対する強度が低いため，局所的な破壊の起点となりやすく，より詳細な被害予測においては，こうした部位ごとの脆弱性も考慮していかなければならない．</p>
+    <p>また，都市部に滞留する車両も水害時には危険因子となる．車両は氾濫流の流体力によって容易に押し流され，漂流物として建物へ衝突する直接的な加害要因となるほか，狭隘な道路や開口部に堆積することで流れをせき止め，浸水域の拡大や水位上昇を招く二次的な被害を引き起こす可能性がある．</p>
+
+    <ul class="cards" aria-label="都市の複合的な要素">
+      <li><h4><span class="num">1</span>構造種別</h4><p>木造や鉄筋コンクリート造などで耐力や特性が異なり，同じ浸水深でも被害リスクは構造ごとに異なる．</p></li>
+      <li><h4><span class="num">2</span>構成部材</h4><p>強固な壁面のほか，扉や窓などの開口部がある．耐水圧や衝撃に対する強度が低く，局所的な破壊の起点となりやすい．</p></li>
+      <li><h4><span class="num">3</span>浮体の車両</h4><p>氾濫流で押し流されて建物へ衝突するほか，狭隘な道路や開口部に堆積して流れをせき止め，浸水域の拡大や水位上昇を招く可能性がある．</p></li>
+    </ul>
+
+    <h3>PLATEAUとは</h3>
+    <p>PLATEAUは，国土交通省が整備する3D都市モデルである．地形データや建物の形状データに加えて，構造種別や建築年といった属性データを統合している．道路，都市計画決定情報，土地利用，都市設備，植生などの情報も含まれる．</p>
+    <p>建築物モデルは，XMLベースのCityGML形式で記述された3D都市空間データである．モデルにはLOD（Level of Detail）が設定されており，LOD1は建物のフットプリントに高さを持たせた箱型の立体である．本解析ではLOD1を用いた．CityGMLファイルには，形状だけでなく，各建物の構造種別，建築年，底面積，建物の高さといった属性情報が含まれている．<span class="small">（PLATEAU：<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">国土交通省</a>）</span></p>
+
+    <h3>先行研究と本研究の位置づけ</h3>
+    <p>河川氾濫解析の多くは，土地を区切り，その区画ごとに解析を行うオイラー的視点に基づく2次元の「格子法」を用いている（RRIモデルなど）．一方，近年のコンピュータ処理能力の向上により，流体を粒子の塊と考え，粒子間の相互作用で解析を行うラグランジュ的視点に基づく「粒子法」が注目されている．</p>
+    <ul>
+      <li>鈴木ら<a href="#references">[1]</a>は，2次元の格子法による氾濫解析で家屋被害を評価した．しかし，格子解像度（20 m×10 m）の粗さから建物間や道路上の高速流を十分に再現できず，より高解像度の氾濫解析の必要性を示唆した．</li>
+      <li>三富ら<a href="#references">[6]</a>は，SPH法による流体解析で，ピロティ形式の建物が市街地内の水流分布及び周辺建物への水圧力に与える影響を定量的に評価した．ただし，この解析に用いられたのは仮想の3D都市モデルであった．</li>
+      <li>Lyeら<a href="#references">[7]</a>は，WCSPH法を用いて，マレーシアにある小さな流域の3D都市モデルで，短時間の降雨による地表流のシミュレーションを行った．</li>
+      <li>このように，降雨による地表流の解析や，仮想の都市モデルを使用した河川氾濫解析は行われているものの，破堤時の氾濫解析として，実際の3D都市モデルを用いた粒子法による解析事例は依然として少ない．</li>
+      <li>若宮・瀬戸<a href="#references">[2]</a>は，PLATEAUと粒子法解析ソフトDualSPHysics<a href="#references">[3]</a>（以下，DSPH）を用いた河川氾濫解析手法を構築し，氾濫の流況や浸水深だけでなく，建物の壁面を構成する1粒子（0.5 m四方）が受ける流体力を直接求められることを示した．本研究はこれを発展させ，壁面の各部分に作用する流体力から，部位ごとの被害リスクを評価する．</li>
+    </ul>
+
+    <h3>なぜ粒子法を用いるのか</h3>
+    <div class="tbl-wrap">
+      <table class="data">
+        <thead><tr><th scope="col" style="width:9rem">手法</th><th scope="col">建物の壁面が受ける流体力を求める観点での特徴</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2次元格子法</th><td class="l">鉛直方向に平均化された量しか得られず，流体力への換算に抗力係数と代表流速の設定を要する．</td></tr>
+          <tr><th scope="row">3次元格子法</th><td class="l">壁面の圧力を求められるものの，自由表面の追跡や，都市域の複雑な形状に対する格子生成の負担が大きい．</td></tr>
+          <tr><th scope="row">粒子法</th><td class="l">格子生成を必要とせず，PLATEAUの建築物モデルを直接粒子化できる．DSPHはGPUによる並列計算で大規模な粒子数を現実的な時間で計算でき，フリーのオープンソースとして解析条件や後処理ツールの詳細が公開されている．一方で，計算負荷が高く，壁面と流体粒子の間に非物理的な隙間が生じるという欠点を有する．</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>目的</h3>
+    <p>そこで，本研究では，3D都市モデルPLATEAUの持つ建物の形状データと属性情報を活用し，粒子法を用いた詳細な都市河川氾濫解析を行うことで，構造種別や構成部材，浮体の車両といった都市の複合的な要素を考慮した被害リスクを評価することを目的とする．具体的には，CityGMLの属性情報に基づき建物を構造種別ごとに分類してそれぞれの被害を評価するとともに，壁面だけでなく開口部などの局所的な部位に作用する流体力を定量的に算出する．さらに，車両を浮体としてモデル化し，流体との相互作用による流出や滞留の挙動を再現することで，漂流物が浸水被害に与える影響を明らかにする．</p>
+    <div class="note">
+      <p>本発表では，実際の都市（熊本市の井川淵町周辺，久留米）についてPLATEAU（LOD1）を用いた建物被害リスク評価を示し，扉・窓などの部材や車両を含む解析は，LOD3相当の仮想都市モデルで示す．</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 解析方法 ======================= -->
+<section class="sec" id="method" data-nav="method" aria-labelledby="h-method">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-method">解析方法</h2>
+
+    <h3>粒子法（SPH法）による数値計算</h3>
+    <p>粒子法は，連続体を粒子の集合体として解析する手法である．格子法は，空間内に固定された格子点を計算点とし，格子生成をした後に支配方程式を離散化する．これに対し粒子法は，空間内を移動する粒子を計算点とし，粒子の影響半径内の近傍粒子を探索した後に支配方程式を離散化する．そのため，3次元の複雑な形状（地形）では，格子法が前処理の格子生成に多くの時間を要するのに対して，粒子法は粒子を配置する粒子生成のみで済む．また，粒子法はラグランジュ的視点に基づくため，時間のみを独立変数とし，移流項を必要としない．したがって，移流項の離散化による数値拡散や数値振動は生じない．</p>
+    <p>一方で，粒子法は計算点が移動するため，圧力分布に非物理的な擾乱が生じる．微弱な圧縮性の流体とすることで擾乱を減衰できるものの，非物理的なエネルギーの減衰や体積の減少をもたらす．本研究における流体は弱圧縮性流体とする．</p>
+    <p>粒子法の一種であるSPH法（Smoothed Particle Hydrodynamics）は，各粒子が影響範囲を持ち，他の粒子との距離が近いほど強く影響を受けるkernelの影響範囲を用いた手法である．粒子の位置ベクトルを\(\mathbf r\)，平滑化長さを\(h\) [m]とすると，物理量\(f(\mathbf r)\)はkernel関数\(W\)を用いて次式で定義される．</p>
+
+    <div class="formulas">
+      <div class="formula"><b>物理量</b>
+        <div class="eq">\[ f(\mathbf r)=\int f(\mathbf r')\,W(|\mathbf r-\mathbf r'|,h)\,d\mathbf r' \]</div>
+        <p class="small">添え字\(a,b\)で各粒子を表すと，次のように離散化できる．質量を\(m\) [kg]，密度を\(\rho\) [kg/m³]とする．</p>
+        <div class="eq">\[ f(\mathbf r_a)=\sum_b f(\mathbf r_b)\,\frac{m_b}{\rho_b}\,W(|\mathbf r_a-\mathbf r_b|,h) \]</div>
+      </div>
+      <div class="formula"><b>Kernel関数（Wendland kernel）</b>
+        <div class="eq">\[ W(r,h)=\begin{cases}\alpha_D\left(1-\dfrac{q}{2}\right)^{4}(2q+1) & (0\le q\le 2)\\[4pt] 0 & (q>2)\end{cases}\qquad q=\frac{r}{h},\quad \alpha_D=\frac{21}{16\pi h^{3}} \]</div>
+        <p class="small">\(q\)は粒子間の無次元距離，\(\alpha_D\)は3次元の場合の係数である．kernel関数による物理量の評価は3次元的に一様であり，水平方向と鉛直方向で異なる離散化を行うものではない．</p>
+      </div>
+      <div class="formula"><b>運動量保存則（ナビエ・ストークス方程式）</b>
+        <div class="eq">\[ \frac{d\mathbf u_a}{dt}=-\sum_b m_b\left(\frac{p_b}{\rho_b^{2}}+\frac{p_a}{\rho_a^{2}}+\Pi_{ab}\right)\nabla W(|\mathbf r_a-\mathbf r_b|,h)+\mathbf g \]</div>
+        <p class="small">\(\mathbf u\)：粒子の速度 [m/s]，\(p\)：圧力 [Pa]，\(\rho\)：密度 [kg/m³]，\(m_b\)：隣接する流体粒子の質量 [kg]，\(\Pi_{ab}\)：粘性項，\(\mathbf g\)：重力加速度 [m/s²]．</p>
+      </div>
+      <div class="formula"><b>連続式と状態方程式</b>
+        <div class="eq">\[ \frac{d\rho_a}{dt}=\rho_a\sum_b\frac{m_b}{\rho_b}(\mathbf u_a-\mathbf u_b)\cdot\nabla W(|\mathbf r_a-\mathbf r_b|,h) \]</div>
+        <div class="eq">\[ p=\frac{c_0^{2}\rho_0}{\gamma}\left[\left(\frac{\rho}{\rho_0}\right)^{\gamma}-1\right],\qquad \gamma=7 \]</div>
+        <p class="small">\(c_0\)：音速 [m/s]，\(\rho_0\)：基準密度 [kg/m³]．SPHでは圧力を状態方程式によって局所的な密度から求める．重力を考慮するため，深いところの粒子ほど上にある水の重みで密度が高くなる．</p>
+      </div>
+    </div>
+
+    <h4>流体力・水深・流速の求め方</h4>
+    <div class="formulas">
+      <div class="formula"><b>流体力</b>
+        <p>固定された境界粒子（壁面粒子）が受ける流体力は，隣接する流体粒子との相互作用を解く運動量保存則から，次式で求められる．</p>
+        <div class="eq">\[ \mathbf F=m\sum\frac{d\mathbf u_a}{dt} \]</div>
+        <p class="small">流体力\(\mathbf F\)は，境界粒子を中心とするkernelの影響範囲内にある流体粒子との相互作用の総和である．kernel関数は粒子間距離に応じて減衰する重み関数であるため，\(\mathbf F\)は各時刻において影響範囲内に存在する流体粒子の数と物理量，配置に依存して変動する．</p>
+      </div>
+      <div class="formula"><b>浸水深</b>
+        <div class="eq">\[ H=\sum_{i}^{n}\frac{\rho_i\,dz}{\rho_0} \]</div>
+        <p class="small">特定の\(xy\)座標に，鉛直方向に等間隔（\(dz\)＝0.5 m）で配置した測定点\(i\)（点数\(n\)）の流体粒子の密度\(\rho_i\)から求める．各測定点の密度は，粒子の有無ではなく，影響範囲内の流体粒子から補間して得られる連続的な値である．式は各区間に流体が占める割合を鉛直方向に積算して水深に換算するため，求まる水深は粒子間距離や\(dz\)の刻みによる離散値とはならない．</p>
+      </div>
+      <div class="formula"><b>流速</b>
+        <div class="eq">\[ \mathbf V=\frac{1}{n}\sum_{i}^{n}\mathbf u_i \]</div>
+        <p class="small">浸水深の計算と同じ地点\(i\)における流体粒子の速度\(\mathbf u_i\)から求める．</p>
+      </div>
+    </div>
+
+    <h3>解析の設定と手順</h3>
+    <div class="tbl-wrap">
+      <table class="data">
+        <caption>数値解析の設定</caption>
+        <tbody>
+          <tr><th scope="row">解析ソフト</th><td class="l">DualSPHysics v5.2.274（GPU版）<a href="#references">[3]</a></td></tr>
+          <tr><th scope="row">境界条件</th><td class="l">DBC（Dynamic Boundary Condition）</td></tr>
+          <tr><th scope="row">粘性</th><td class="l">Laminar＋SPS乱流モデル（動粘性係数 \(\nu\)＝1.0×10<sup>−6</sup> m²/s）</td></tr>
+          <tr><th scope="row">計算機</th><td class="l">GPU 1基による並列計算</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>PLATEAUのデータと粒子法の解析結果は，次の手順で統合する．</p>
+    <ol class="steps">
+      <li><b>形状の変換</b>PLATEAUの建築物モデル（CityGML，LOD1）をSTL形式に変換する．</li>
+      <li><b>壁面の粒子化</b>解析解像度に合わせて，建物の壁面を境界粒子にする．</li>
+      <li><b>属性の付与</b>各壁面粒子に，PLATEAUの属性（構造種別，底面積，建物の高さ，建築年）を付与する．</li>
+      <li><b>氾濫解析</b>DSPHによる河川氾濫解析を実行する．</li>
+      <li><b>流体力の抽出</b>付属ツールComputeForcesで，各時間ステップの壁面粒子が受ける流体力を抽出する．</li>
+      <li><b>リスクの判定</b>流体力と，属性から求めた各建物の耐力を直接照合し，被害リスクを評価する．</li>
+    </ol>
+    <p class="small">PLATEAUからSTLへの変換は，昨年度の研究<a href="#references">[2]</a>では，PLATEAU SDK for Unity<sup>注</sup>でCityGMLをOBJに変換し，BlenderでOBJからSTLへ変換する方法を用いた．　注：<a href="https://github.com/Project-PLATEAU/PLATEAU-SDK-for-Unity" target="_blank" rel="noopener">PLATEAU SDK for Unity</a></p>
+
+    <h3>解析対象地域・解析条件</h3>
+    <p>解析対象は，熊本市を流れる白川の右岸（河口から14.2 km上流）が破堤した場合の，熊本市中央区の井川淵町周辺である．井川淵町は，藤崎八幡宮や熊本市立碩台小学校，子飼商店街が位置する住宅街で，平成24年7月の九州北部豪雨の際に浸水した地域でもある<a href="#references">[注f]</a>．対象地域には，木造・鉄筋コンクリート造・鉄骨造などの建物が密集している．破堤の幅，高さ，流入速度は，次のように仮定した．</p>
+
+    <figure class="slide plain">
+      <div class="frame"><img src="img/analysis_area.jpg" width="1920" height="1080" alt="解析対象地域（熊本市中央区井川淵町周辺）の航空写真と，PLATEAUの構造種別で色分けした建物配置，解析設定値・解析処理値の表" loading="lazy"></div>
+      <figcaption><span class="tag">スライド</span><b>解析対象地域・解析条件</b>　×印が破堤点．左は国土地理院電子国土基本図より作成，右下はPLATEAUの属性「構造種別」より作成．</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table class="data">
+        <caption>解析設定値・解析処理値</caption>
+        <tbody>
+          <tr><th scope="row">解析時間</th><td>600 s</td><th scope="row">計算処理時間</th><td>約44.0時間（44時間）</td></tr>
+          <tr><th scope="row">時間ステップ</th><td>約0.0001 s（総ステップ数 6,189,397）</td><th scope="row">建物粒子数</th><td>3,508,822個</td></tr>
+          <tr><th scope="row">粒子間距離 \(r\)</th><td>0.5 m</td><th scope="row">地形粒子数</th><td>4,109,807個</td></tr>
+          <tr><th scope="row">流入幅（決壊幅）</th><td>45 m</td><th scope="row">流体粒子数</th><td>433,440個（解析終了時まで）</td></tr>
+          <tr><th scope="row">流入高さ（決壊高さ）</th><td>2 m</td><th scope="row">使用PLATEAUデータ</th><td class="l small">数値標高データ（5 m解像度）493015_dem_6697_55_op_LOD1<br>建築物モデル（2022年度）49301567_bldg_6697_op_LOD1，49301577_bldg_6697_op_LOD1</td></tr>
+          <tr><th scope="row">流入速度</th><td>1 m/s</td><th scope="row"></th><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>建物被害リスクの判定条件</h3>
+    <p>建物の被害リスクを，部分的な被害から建物全体の被害に至るまでの段階的なプロセスとして捉え，次の5段階で定義する．</p>
+    <ul class="risks" aria-label="建物被害リスクの段階">
+      <li class="risk l0"><span class="lv">0</span><span class="nm">リスクなし</span><span class="ds">―</span></li>
+      <li class="risk l1"><span class="lv">1</span><span class="nm">扉開閉限界リスク</span><span class="ds">外開き扉に水圧が作用し，人が自力で押し開けられなくなり避難行動が困難になる状態．</span></li>
+      <li class="risk l2"><span class="lv">2</span><span class="nm">開口部破壊リスク</span><span class="ds">窓ガラスなどの開口部が水圧によって破壊され，建物内への浸水が始まる状態．</span></li>
+      <li class="risk l3"><span class="lv">3</span><span class="nm">壁面部分破壊リスク</span><span class="ds">壁面にひびが入り，防水性・構造的連続性が失われ，危険な浸水が始まる状態．</span></li>
+      <li class="risk l4"><span class="lv">4</span><span class="nm">建物滑動リスク</span><span class="ds">水平方向の流体力が建物の滑動抵抗力を上回り，建物が基礎から押し流される状態．</span></li>
+      <li class="risk l5"><span class="lv">5</span><span class="nm">建物倒壊リスク</span><span class="ds">水平方向の流体力が建物の倒壊抵抗力を上回り，構造全体が致命的に破壊される状態．</span></li>
+    </ul>
+
+    <p>壁面粒子の単位面積当たりに作用する水平方向の流体力を\(F_H\) [kN/m²]，建物全壁面への水平方向の総流体力を\(\sum F_H\) [kN]とし，各リスクの閾値と比較して判定する．建物に作用する流体力は，動圧を含めて粒子法の解析から直接求めている．静水圧を仮定するのは，扉・窓の全体に作用する総荷重として定められた基準値を，壁面粒子1個あたりの圧力に換算する扉開閉限界と開口部破壊の部分のみである．建物滑動リスクと建物倒壊リスクは，木造・土蔵造と，構造種別が不明の建物に適用する．</p>
+
+    <div class="tbl-wrap">
+      <table class="data">
+        <caption>リスク評価閾値</caption>
+        <thead><tr><th scope="col" colspan="2">リスク</th><th scope="col">閾値 [kN/m²，kN]</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" colspan="2"><span class="k k1">1</span> 扉開閉限界</th><td>\(F_H>2.5\)</td></tr>
+          <tr><th scope="row" colspan="2"><span class="k k2">2</span> 開口部破壊</th><td>\(F_H>5.6\)</td></tr>
+          <tr><th scope="row" rowspan="4"><span class="k k3">3</span> 部分破壊</th><td class="l">木造・土蔵造，軽量鉄骨造，不明</td><td>\(F_H>6.3\)</td></tr>
+          <tr><td class="l">鉄骨，非木造</td><td>\(F_H>9.0\)</td></tr>
+          <tr><td class="l">レンガ造・コンクリートブロック造・石造</td><td>\(F_H>51.6\)</td></tr>
+          <tr><td class="l">鉄骨鉄筋コンクリート造，鉄筋コンクリート造</td><td>\(F_H>144.0\)</td></tr>
+          <tr><th scope="row" colspan="2"><span class="k k4">4</span> 建物滑動</th><td>\(\sum F_H>R_s\)</td></tr>
+          <tr><th scope="row" colspan="2"><span class="k k5">5</span> 建物倒壊</th><td>\(\sum F_H>R_c\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>各閾値の導出</h4>
+    <details>
+      <summary>1　扉開閉限界リスク</summary>
+      <p>「地下空間における浸水対策ガイドライン」<a href="#references">[注c]</a>を基に，水害時に外開き扉に水圧が作用し，人が押し開けられなくなり自力避難が困難になる限界を評価する．外開き扉を開けるために必要な力\(f'\) [kN]と水位差の関係は，水の単位体積重量\(\omega\)＝9.8 kN/m³，扉の幅\(d\)＝0.9 mを用いて，次式で与えられる．</p>
+      <div class="eq">\[ f'=\omega d\,\frac{h_1^{2}-h_2^{2}}{4} \]</div>
+      <p>\(h_1\)は外水位 [m]，\(h_2\)は内水位 [m]である．内水位がなく，\(f'\)が成人が押し開けられる力の平均15 kgf（0.147 kN）に達するときの外水位\(h_1\)を求め，この水位において建物の最下部に作用する静水圧\(P_1=\rho g h_1\) [kN/m²]を，扉開閉限界における\(F_H\)の閾値とする．計算すると\(h_1\)は約0.26 m，\(P_1\)は約2.5 kN/m²となる．</p>
+    </details>
+    <details>
+      <summary>2　開口部破壊リスク</summary>
+      <p>窓ガラスなどの開口部の破壊限界として，JIS A 4706の耐風圧性S-1等級の0.8 kN/m²を用いる．耐風圧は等分布荷重を，洪水時の水圧は静水圧分布を前提とするため，窓が破壊される条件は，窓全体に作用する総荷重がJIS規格の総荷重に達したときとする．一般的な掃き出し窓（幅\(W_{win}\)＝1.0 m，高さ\(H_{win}\)＝2.0 m）を想定し，窓全体にかかる総荷重が限界値（\(F_{limit}\)＝1.6 kN）に達する限界水深\(h_3\) [m]を次式より求める．</p>
+      <div class="eq">\[ F_{limit}=\frac{1}{2}\,\rho g h_3^{2}\,W_{win} \]</div>
+      <p>この限界水深\(h_3\)における，窓の下端に作用する最大静水圧\(P_2=\rho g h_3\) [kN/m²]を，開口部破壊における\(F_H\)の閾値とする（約5.6 kN/m²）．</p>
+    </details>
+    <details>
+      <summary>3　壁面部分破壊リスク</summary>
+      <p>一つの壁面の幅及び高さを0.5 m（境界粒子1個が表す壁面）とし，この壁面が水圧\(P\) [kN/m²]によって受ける最大曲げモーメント\(M\) [kN·m/m]は，次のように計算できる．</p>
+      <div class="eq">\[ M=P\times\frac{0.5^{2}}{8}=0.03125\,P \]</div>
+      <p>最大曲げモーメント\(M\)が，各構造種別の外壁素材が構造的に耐えられる限界曲げモーメント\(M'\) [kN·m/m]に達したときの水圧\(P\)を，壁面部分破壊における\(F_H\)の閾値とする．\(M'\)は外壁素材ごとに次のように求める．</p>
+      <div class="tbl-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">構造種別</th><th scope="col">想定する外壁材</th><th scope="col">限界曲げモーメント \(M'\)</th><th scope="col">閾値</th></tr></thead>
+          <tbody>
+            <tr><td class="l">木造・土蔵造，軽量鉄骨造，不明</td><td class="l">窯業系サイディング．JIS A 5422に基づき，厚さ14 mm以上のサイディング材の曲げ破壊荷重の最小値\(F\)＝0.785 kN，支点間距離\(l\)＝0.4 m，幅\(b\)＝0.4 m</td><td>\(M'=\dfrac{F\,l}{4\,b}\)</td><td>6.3 kN/m²</td></tr>
+            <tr><td class="l">鉄骨，非木造</td><td class="l">軽量気泡コンクリート（ALC）パネル．コンクリート系材料の引張強度は圧縮強度の1/10程度であることから，JIS A 5416の圧縮強度より曲げ強度\(\sigma\)＝300 kN/m²，厚さ\(t\)＝0.075 m，単位幅\(b\)＝1.0 m</td><td>\(M'=\sigma Z,\ Z=\dfrac{b\,t^{2}}{6}\)</td><td>9.0 kN/m²</td></tr>
+            <tr><td class="l">レンガ造・コンクリートブロック造・石造</td><td class="l">建築用コンクリートブロック．JIS A 5406の圧縮強度より曲げ強度\(\sigma\)＝800 kN/m²，厚さ\(t\)＝0.11 m，幅\(b\)＝1.0 m</td><td>\(M'=\sigma Z,\ Z=\dfrac{b\,t^{2}}{6}\)</td><td>51.6 kN/m²</td></tr>
+            <tr><td class="l">鉄骨鉄筋コンクリート造，鉄筋コンクリート造</td><td class="l">現場打コンクリート壁．建築基準法施行令第74条の圧縮強度より曲げ強度\(\sigma\)＝1200 kN/m²，厚さ\(t\)＝0.15 m，幅\(b\)＝1.0 m</td><td>\(M'=\sigma Z,\ Z=\dfrac{b\,t^{2}}{6}\)</td><td>144.0 kN/m²</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details>
+      <summary>4　建物滑動リスク</summary>
+      <p>対象の建物の総重量\(W\) [kN]は，建物の底面積\(A\) [m²]，建物の高さ\(H\) [m]，木造家屋の平均体積密度\(\gamma\)＝0.9 kN/m³を用いて，次式で示す．</p>
+      <div class="eq">\[ W=\gamma\,A\,H \]</div>
+      <p>浸水時に作用する鉛直上向きの流体力\(F_z\) [kN]を浮力として考慮し，有効重量\(W_e\) [kN]を\(W_e=\max(0,\ W-F_z)\)と定義する．建物の滑動抵抗力\(R_s\) [kN]は，静止摩擦係数\(\mu\)＝0.5<a href="#references">[注b]</a>を用いて\(R_s=\mu\,W_e\)で求める．水平方向の総流体力\(\sum F_H\)が滑動抵抗力\(R_s\)を上回った場合（\(\sum F_H>R_s\)）を滑動限界とする．</p>
+    </details>
+    <details>
+      <summary>5　建物倒壊リスク</summary>
+      <p>建物の倒壊抵抗力\(R_c\) [kN]は，建築基準法の壁量規定に基づく終局せん断耐力\(Q_u\) [kN]で評価する．短期許容せん断耐力\(Q_{ds}\) [kN]は，基準耐力\(\alpha\) [kN/m]，単位壁量\(l\) [m/m²]，延べ床面積\(S_t\) [m²]を用いて，次式で求める．</p>
+      <div class="eq">\[ Q_{ds}=\alpha\,l\,S_t \]</div>
+      <p>単位壁量\(l\)及び基準耐力\(\alpha\)は下表のとおり設定し，終局せん断耐力\(Q_u\)は短期許容せん断耐力\(Q_{ds}\)の1.5倍とする．水平方向の総流体力\(\sum F_H\)が終局せん断耐力\(Q_u\)を上回った場合（\(\sum F_H>R_c\)）を倒壊限界とする．この時，建物滑動条件と建物倒壊条件を同時に満たした場合は，建物倒壊を優先して判定する．</p>
+      <div class="tbl-wrap">
+        <table class="data">
+          <caption>建築年・階数別 単位壁量と基準耐力</caption>
+          <thead>
+            <tr><th scope="col" rowspan="2">建築年 [年]</th><th scope="col" colspan="2">単位壁量 \(l\) [m/m²]</th><th scope="col" rowspan="2">基準耐力 \(\alpha\) [kN/m]</th></tr>
+            <tr><th scope="col">平屋</th><th scope="col">2階建て以上の1階</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">〜1958</th><td>0.11</td><td>0.12</td><td>1.27</td></tr>
+            <tr><th scope="row">1959〜1980</th><td>0.15</td><td>0.21</td><td>1.27</td></tr>
+            <tr><th scope="row">1981〜2000</th><td>0.15</td><td>0.29</td><td>1.27</td></tr>
+            <tr><th scope="row">2001〜</th><td>0.15</td><td>0.29</td><td>1.96</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>なお，本評価方法の建物倒壊は，転倒モーメントによる転倒ではなく，壁量規定に基づく終局せん断耐力を水平流体力が上回ることによる構造全体の破壊として定義している．壁量規定は建物の水平耐力をせん断耐力として与えるものであるため，水平方向の総流体力との比較により判定しており，流体力の作用点によるモーメントは考慮していない．</p>
+    </details>
+
+    <h3>従来法（マニュアル評価方法）</h3>
+    <p>比較に用いる従来法は，「洪水浸水想定区域図作成マニュアル（第4版）」<a href="#references">[注b]</a>で示されている家屋倒壊等氾濫想定区域の評価（以下，マニュアル評価方法）である．木造建物から半径1.5 m内に位置する最大流速と最大浸水深をもとに，モデル化した木造家屋の滑動・倒壊限界曲線で判定する．モデル家屋は木造2階建て（建築面積53 m²・延べ面積106 m²）で，旧耐震は2000年以前，新耐震は2001年以降に建築されたものとする．</p>
+    <div class="tbl-wrap">
+      <table class="data">
+        <caption>本評価方法と従来法の違い</caption>
+        <thead><tr><th scope="col" style="width:7rem"></th><th scope="col">本評価方法</th><th scope="col">従来法（マニュアル評価方法）</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">外力</th><td class="l">壁面粒子が受ける水平方向の流体力（粒子法の解析から直接求める）</td><td class="l">建物周辺の最大流速・最大浸水深</td></tr>
+          <tr><th scope="row">耐力</th><td class="l">PLATEAUの属性（構造種別，建築年，底面積，高さなど）から建物ごとに求める</td><td class="l">モデル化した木造家屋の滑動・倒壊限界曲線</td></tr>
+          <tr><th scope="row">評価</th><td class="l">扉開閉限界から建物倒壊までの段階的なリスク</td><td class="l">建物の滑動・倒壊</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>SPH法にマニュアル評価方法を適用するため，流速と浸水深は，建物の特定の1地点からではなく，次のように抽出した．三富ら<a href="#references">[6]</a>が指摘するように，壁面と流体粒子の間には隙間が生じるため，1地点から抽出すると過小評価となるおそれがある．これを防ぐため，当該建物を構成するすべての壁面粒子について，それぞれ半径1.5 mの範囲を空間探索し，その範囲内の流体粒子群から求めた．さらに，建物の滑動や倒壊等の被害をもたらす主たる要因は水平方向に作用する力であることから，流速は鉛直方向の成分を除外し，水平方向の流速のみを用いて，その最大値を当該建物の流速とした．抽出した流速\(U\) [m/s]と浸水深\(h\) [m]が，次の滑動・倒壊限界を超えたものを各リスクと評価する．なお，このように条件がSPH法向けに調整されており，一般的なマニュアル評価方法とは条件が異なることに留意する．</p>
+    <div class="eq">\[ \text{滑動限界：}\ U=\begin{cases}35.76/h & (0\le h<2.6)\\ (122.95-33.53\,h)/h & (2.6\le h<3.2)\\ 15.65/h & (3.2\le h)\end{cases} \]</div>
+    <div class="eq">\[ \text{倒壊限界（旧耐震基準）：}\ U=\frac{1.56}{h-1.650}\quad(1.65<h) \]</div>
+    <div class="eq">\[ \text{倒壊限界（新耐震基準）：}\ U=\frac{5.83}{h-1.650}\quad(1.65<h) \]</div>
+  </div>
+</section>
+
+<!-- ======================= 結果・考察 ======================= -->
+<section class="sec" id="results" data-nav="results" aria-labelledby="h-results">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-results">結果・考察</h2>
+
+    <h3>本評価方法による結果</h3>
+    <p>熊本市の白川右岸が破堤した場合の井川淵町周辺について，破堤から600秒後までの流速と浸水深，及びそれをもとに本評価方法で評価した建物被害リスクを示す．</p>
+
+    <figure class="slide" id="fig-result">
+      <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/result_kumamoto.jpg" width="1920" height="1080" aria-label="本評価方法による結果：流速，浸水深，建物被害リスクの時間変化"><source src="media/result_kumamoto.mp4" type="video/mp4"></video></div>
+      <figcaption><span class="tag">スライド動画</span><b>本評価方法による結果</b>　流速・浸水深・建物被害リスク（平面図・鳥瞰図）．時刻は0〜600秒（動画は約6秒のくり返し）．</figcaption>
+    </figure>
+
+    <ul>
+      <li>0.5 m四方の壁面ごとに判定するため，同じ建物の中でも，流れを正面から受ける壁面の方がリスクが高くなるなど，建物のどの面が危ないのかまで示すことができた．</li>
+      <li>破堤点に近い鉄筋コンクリート造の建物では「開口部破壊リスク」の評価が多いのに対して，鉄骨造の建物では「部分破壊リスク」の評価が多くなっており，構造種別における被害リスクの差が表れている．</li>
+    </ul>
+
+    <h3>本評価方法と従来法の比較</h3>
+    <p>この結果を，従来法（マニュアル評価方法）と比較した．動画の左下が本評価方法（動画中の表記は「PFA法」），その右が従来法の結果である．右上の表は，各リスクと判定された建物の棟数を比較したものである．</p>
+
+    <figure class="slide" id="fig-compare">
+      <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/compare_conventional.jpg" width="1920" height="1080" aria-label="本評価方法と従来法の比較"><source src="media/compare_conventional.mp4" type="video/mp4"></video></div>
+      <figcaption><span class="tag">スライド動画</span><b>本評価方法と従来法の比較</b>　流速・浸水深，両評価方法の建物被害リスク，判定棟数の比較表，底面積と最大流速の比較グラフ．</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table class="data matrix">
+        <caption>各リスクの判定棟数の比較（600秒後，両評価方法のいずれかのリスクに該当する建物）</caption>
+        <thead>
+          <tr><th scope="col" rowspan="2">本評価方法</th><th scope="col" colspan="4">従来法（マニュアル評価方法）</th></tr>
+          <tr><th scope="col">なし</th><th scope="col">滑動</th><th scope="col">倒壊</th><th scope="col">計</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">なし</th><td>―</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><th scope="row"><span class="k k1">1</span> 扉</th><td>2</td><td>0</td><td>0</td><td>2</td></tr>
+          <tr><th scope="row"><span class="k k2">2</span> 開口部</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><th scope="row"><span class="k k3">3</span> 部分</th><td>71</td><td>0</td><td class="hl2">6</td><td>77</td></tr>
+          <tr><th scope="row"><span class="k k4">4</span> 滑動</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><th scope="row"><span class="k k5">5</span> 倒壊</th><td class="hl">43</td><td class="hl">1</td><td class="hl2">20</td><td>64</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">計</th><td>116</td><td>1</td><td>26</td><td>143</td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>20<small>棟</small></b><span>評価一致<br>（両方法とも建物倒壊リスク）</span></div>
+      <div class="stat"><b>6<small>棟</small></b><span>従来法のみ倒壊</span></div>
+      <div class="stat"><b>44<small>棟</small></b><span>本評価方法のみ倒壊<br>（43棟＋1棟）</span></div>
+    </div>
+
+    <h4>考察</h4>
+    <ul>
+      <li>結果が異なった建物の底面積と最大流速を比べると，本評価方法のみ倒壊と判定された建物は，流速が遅く底面積の小さい建物に集中した．従来法のみ倒壊と判定された建物は，底面積が大きい傾向にあった．</li>
+      <li>従来法は，周辺の流速と浸水深をモデル家屋に当てはめるため，建物の大きさに関係なく，流れが速いと倒壊と判定される．重量・耐力を考慮していないことが，底面積の大きい建物が倒壊と判定された理由と考えられる．</li>
+      <li>一方，本評価方法は，底面積や高さから建物ごとに耐力を求める．そのため，大きい建物は流れが速くても倒壊しにくく，小さい建物は流れが遅くても倒壊と判定される．壁面粒子が受ける水平方向の流体力を直接評価できることで，従来法では捉えられないリスクを評価できたと考えられる．</li>
+      <li>建物倒壊リスクに達した棟数の時間推移も，評価方法によって，倒壊と評価される建物群も推移の形状も一致しなかった．この違いは，上記の評価特性の違いが表れた結果であると考える．</li>
+    </ul>
+
+    <h3>精度評価と課題</h3>
+    <p>PLATEAUの各建物属性を用いたことで，従来法では捉えられないリスクを評価できた一方，結果の精度については次の課題がある．</p>
+
+    <h4>現状の限界</h4>
+    <ul class="cards">
+      <li><h4><span class="num">!</span>実被害との比較が難しい</h4><p>PLATEAUの整備（2020年度〜）後に，整備地域で破堤した事例がない．</p></li>
+      <li><h4><span class="num">!</span>開口部の位置が分かるデータが少ない</h4><p>今回はLOD1（箱型モデル）を使用した．LOD3以上が整備された都市は限られる．</p></li>
+    </ul>
+
+    <h4>精度をより正確にするためには</h4>
+    <ul class="cards">
+      <li><h4><span class="num">1</span>流体力の精度</h4><p>解像度（0.5 m）・壁面と流体粒子の隙間．粒子間距離0.5 mでは建物間隔の狭い箇所で流体の通過を十分に表現できず，壁面の近傍には流体粒子が存在しない領域が生じるため，壁面粒子が受ける流体力の精度が低下する可能性がある．</p></li>
+      <li><h4><span class="num">2</span>衝撃的な流体力の扱い</h4><p>氾濫流の到達時のピークをそのまま判定に使用している．本評価方法は各時刻の流体力をそのまま耐力と照合しているため，この強い流体力の影響を分離できていない．</p></li>
+      <li><h4><span class="num">3</span>建物内部への浸水</h4><p>開口部が破壊された後に建物内部へ浸水し，倒壊などのリスクも変化する．本評価では，この建物内部への浸水を考慮していない．</p></li>
+    </ul>
+    <p>このほか，本解析と同じ解像度で建物に作用する流体力の再現性を検証した既往研究は見当たらず，定量的な検証と補正も今後の課題である．また，本解析は広域的な氾濫流を対象としており，水の吹き上がりや落下といった鉛直方向の対流的な挙動の詳細までは捉えていない．</p>
+
+    <p><strong>衝撃的な流体力の例．</strong>下の動画（久留米ケース）は，右上のグラフに，壁面のある一点が受けた流体力の時間変化（昨年度の解析<a href="#references">[2]</a>）を示している．氾濫流が到達した瞬間に，衝撃波のような鋭いピークが表れている．本評価方法ではこの衝撃を含めて評価しているため，赤丸の建物のように，流速や浸水深が小さいにもかかわらず倒壊と判定され，木造への評価が過大になっている可能性がある．</p>
+    <figure class="slide" id="fig-impact">
+      <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/kurume_risk.jpg" width="1920" height="1080" aria-label="久留米：建物被害リスク評価結果と壁面の流体力の時間変化"><source src="media/kurume_risk.mp4" type="video/mp4"></video></div>
+      <figcaption><span class="tag alt">補足</span><b>久留米：建物被害リスク評価結果</b>　赤丸は，流速や浸水深が小さいにもかかわらず倒壊と判定された箇所．</figcaption>
+    </figure>
+
+    <h3>課題点を考慮した評価結果</h3>
+    <p>上の3つの課題を考慮して，評価結果を再計算した．</p>
+    <ul class="cards">
+      <li><h4><span class="num">1</span>流体力の補正</h4><p>粒子間距離を0.75〜0.125 mと変えて壁面の流体力を求め，その収束値を推定し，補正係数を算出する．</p></li>
+      <li><h4><span class="num">2</span>衝撃的な流体力の除外</h4><p>扉開閉限界リスクは一時的な衝撃で評価できないため，衝撃的な流体力を除外して評価する．</p></li>
+      <li><h4><span class="num">3</span>建物内部への浸水</h4><p>開口部破壊の割合から建物内部の浸水深を算出し，流体力から差し引く．</p></li>
+    </ul>
+
+    <figure class="slide" id="fig-corrected">
+      <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/corrected_result.jpg" width="1920" height="1080" aria-label="課題点を考慮した評価結果"><source src="media/corrected_result.mp4" type="video/mp4"></video></div>
+      <figcaption><span class="tag">スライド動画</span><b>課題点を考慮した評価結果</b>　補正後の評価結果（鳥瞰図）と，開口部破壊の割合から算出した建物内部の浸水深（平面図）．</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><b>64<small>棟</small></b><span>補正前に<br>建物倒壊と判定された建物</span></div>
+      <div class="stat"><b>30<small>棟</small></b><span>3つの課題を考慮した後に<br>建物倒壊と判定された建物</span></div>
+    </div>
+    <p>このように補正することで，解像度による流体力の過大評価や，衝撃的な力による過大評価が抑えられ，被害の程度をより細かく区別できるようになったと考えている．</p>
+
+    <h3>補足：熊本・久留米・昨年度の結果</h3>
+
+    <details>
+      <summary>熊本：壁面が受けた流体力と，構造種別によるリスク評価の差</summary>
+      <figure class="slide" id="fig-k-force">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/kumamoto_wall_force.jpg" width="1920" height="1080" aria-label="熊本：壁面が受けた流体力"><source src="media/kumamoto_wall_force.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>熊本：壁面が受けた流体力</b>　建物の壁面の各粒子が受けた流体力．この流体力をもとに建物被害リスクを評価する．</figcaption>
+      </figure>
+      <figure class="slide" id="fig-k-risk">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/kumamoto_risk_structure.jpg" width="1920" height="1080" aria-label="熊本：建物被害リスク評価結果"><source src="media/kumamoto_risk_structure.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>熊本：建物被害リスク評価結果</b>　扉開閉限界から建物倒壊へ段階的に変化し，構造種別によってリスク評価に差が表れる．</figcaption>
+      </figure>
+      <p>破堤地点に近いところでも，鉄筋コンクリート造では開口部破壊リスクにとどまるのに対し，木造では建物倒壊リスクまで進んでおり，構造種別による被害リスクの差が表れている．また，開口部破壊リスクが現れ，倒壊リスクへ進む，段階的なプロセスとして被害を捉えられている．ただし，本評価では開口部が破壊された後の建物内部への浸水を考慮していないため，壁面には外側からの力がかかり続けている点には留意が必要である．</p>
+    </details>
+
+    <details>
+      <summary>久留米ケース：同じ手法で別の地域を解析</summary>
+      <p>同じ解析方法で，久留米のケースも解析した．この地域は，破堤付近に木造の建物が多い．</p>
+      <div class="tbl-wrap">
+        <table class="data">
+          <caption>解析処理値（久留米）</caption>
+          <tbody>
+            <tr><th scope="row">計算処理時間</th><td>41時間</td></tr>
+            <tr><th scope="row">建物粒子数</th><td>2,530,222個</td></tr>
+            <tr><th scope="row">地形粒子数</th><td>2,305,068個</td></tr>
+            <tr><th scope="row">流体粒子数</th><td>433,440個</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="slide" id="fig-ku-flow">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/kurume_flow.jpg" width="1920" height="1080" aria-label="久留米：氾濫解析結果（流速・浸水深）"><source src="media/kurume_flow.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>久留米：氾濫解析結果</b>　流速・浸水深．構造種別の配置（右下）はPLATEAUの属性より作成．</figcaption>
+      </figure>
+      <figure class="slide" id="fig-ku-force">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/kurume_wall_force.jpg" width="1920" height="1080" aria-label="久留米：壁面が受けた流体力"><source src="media/kurume_wall_force.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>久留米：壁面が受けた流体力</b></figcaption>
+      </figure>
+      <figure class="slide" id="fig-ku-risk">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/kurume_risk_structure.jpg" width="1920" height="1080" aria-label="久留米：建物被害リスク評価結果"><source src="media/kurume_risk_structure.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>久留米：建物被害リスク評価結果</b>　構造種別の構成が異なると被害の内訳も変わる．同一手法で地域間の被害特性を比較できる．</figcaption>
+      </figure>
+      <p>木造の建物の多くが建物倒壊リスクに達している．構造種別によって評価結果が異なることは確認できる一方で，流速や浸水深が小さいにもかかわらず倒壊と判定されている建物があり，木造への評価は過大になっている可能性がある．要因としては，倒壊の抵抗力が延べ床面積に比例するため，規模の小さい木造ほど抵抗力が小さく見積もられることや，開口部が破壊された後の建物内部への浸水を考慮していないことが考えられる．</p>
+    </details>
+
+    <details>
+      <summary>昨年度の研究：格子法との比較と，浸水被害の可視化</summary>
+      <p>昨年度の研究<a href="#references">[2]</a>では，PLATEAUを用いた粒子法による河川氾濫解析を行い，氾濫流の挙動や建物に与える影響を求めて，格子法の結果と比較した．同じ井川淵町周辺を対象とし，国土交通省の浸水ナビ<a href="#references">[注d]</a>（破堤番号BP070）の結果と同程度の氾濫となるよう，破堤の幅を50 m，高さを5 m，流入速度を1 m/sと調整した．粒子間距離は0.5 m，解析時間は600秒で，建物なし・建物ありのどちらの解析にも約8.5時間を要した．</p>
+      <figure class="slide" id="fig-prev-sph">
+        <div class="frame"><video controls playsinline muted loop preload="none" poster="media/prev_plateau_sph.jpg" width="1920" height="1080" aria-label="昨年度：PLATEAUと粒子法による解析結果"><source src="media/prev_plateau_sph.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>PLATEAUと粒子法</b>　PLATEAUデータと粒子法を用いた解析により，流速や浸水深，建物が受ける流体力を求められた．</figcaption>
+      </figure>
+
+      <div class="tbl-wrap">
+        <table class="data">
+          <caption>600秒後の浸水面積及び流体の総体積の比較</caption>
+          <thead><tr><th scope="col"></th><th scope="col">格子法（浸水ナビ）</th><th scope="col">粒子法（建物なし）</th><th scope="col">粒子法（建物あり）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">浸水面積 [m²]</th><td>96,300</td><td>100,694<br><span class="small">（格子法の104.56 %）</span></td><td class="hl">61,404<br><span class="small">（格子法の63.76 %）</span></td></tr>
+            <tr><th scope="row">流体の総体積 [m³]</th><td>54,450</td><td>54,175<br><span class="small">（99.50 %）</span></td><td>54,177<br><span class="small">（99.50 %）</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>流体の総体積は格子法との差が0.5 %で解析できており，建物なしでの浸水面積は格子法とあまり変わらなかった．しかし，建物ありでは浸水面積が約63.76 %と狭くなった．建物によって，横方向（\(x\)軸方向）に流れていた氾濫流が遮られ，標高のより低い縦方向（\(y\)軸方向）へ流れを変えたためと考えられる．</p>
+
+      <figure class="slide plain tight" id="fig-prev-area">
+        <div class="frame"><img src="img/flood_area_compare.jpg" width="1600" height="900" alt="格子法と粒子法（建物なし・建物あり）の浸水域の比較" loading="lazy"></div>
+        <figcaption><span class="tag alt">補足スライド</span><b>浸水域比較</b>　建物あり 61,404 m²，建物なし 100,694 m²，格子法 96,300 m²．</figcaption>
+      </figure>
+      <figure class="slide plain tight" id="fig-prev-spots">
+        <div class="frame"><img src="img/flood_area_spots.jpg" width="1600" height="900" alt="格子法と粒子法の浸水域が大きく異なる箇所" loading="lazy"></div>
+        <figcaption><span class="tag alt">補足スライド</span><b>浸水域比較（格子法と大きく異なる箇所）</b>　標高が低く，建物の少ない道路や更地で広く浸水している．</figcaption>
+      </figure>
+      <p>格子法と大きく異なっている箇所を見ると，標高が低く，建物の少ない道路や更地で広く浸水していることが分かる．これらの結果から，建物や地形が大きく影響しており，建物の密集地域では氾濫流が広がりにくくなっていると考えられる．</p>
+
+      <figure class="slide" id="fig-prev-vel">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/prev_velocity_section.jpg" width="1920" height="1080" aria-label="昨年度：流速結果（断面）"><source src="media/prev_velocity_section.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>流速結果</b>　下の図は上空から，上の図はA-Bの断面を切り取ったもの．</figcaption>
+      </figure>
+      <figure class="slide plain tight" id="fig-prev-section">
+        <div class="frame"><img src="img/section_flow.jpg" width="1600" height="900" alt="断面の流れ：広い空間に挟まれた狭い空間で流速が速くなる" loading="lazy"></div>
+        <figcaption><span class="tag alt">補足スライド</span><b>断面の流れ</b>　建物を乗り越えて流れ込んでいる．</figcaption>
+      </figure>
+      <p>広い空間に挟まれた狭い空間では，特に流速が速くなっている．また，建物の側面だけでなく，上面の氾濫流も確認できる．建物の間にある細い道路では流速が大きく，建物がコの字型になっている場所では流れが変わって渦を巻くような流れも確認された．</p>
+
+      <figure class="slide" id="fig-prev-3d">
+        <div class="frame"><video controls playsinline muted loop preload="none" data-autoplay poster="media/prev_3d_visual.jpg" width="1920" height="1080" aria-label="昨年度：浸水被害の立体的な可視化"><source src="media/prev_3d_visual.mp4" type="video/mp4"></video></div>
+        <figcaption><span class="tag alt">補足</span><b>浸水被害可視化</b>　①〜③の3つの視点から，浸水被害を立体的に可視化した．</figcaption>
+      </figure>
+      <p>このような解析結果を使うことで，氾濫流の速度を抑えるための防災計画に応用できる．また，建物だけでなく，歩道橋や信号機などの被害を予測することにも応用できると考える．</p>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= 応用・展開 ======================= -->
+<section class="sec" id="application" data-nav="application" aria-labelledby="h-app">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-app">応用・展開</h2>
+
+    <h3>LOD3相当の仮想都市モデル</h3>
+    <p>以上の解析や評価が，どのようなことへ応用・展開していけるのかを考えるため，LOD3相当の仮想都市モデルを作成してシミュレーションした．LOD3は，LOD1の箱型のモデルと異なり，窓や扉といった開口部の位置が分かる詳細度である．</p>
+    <ul>
+      <li>建物は，窓やドアの部材を区別してモデル化した．</li>
+      <li>流入する破堤点に加えて，排水口も作成した．</li>
+      <li>車両による被害も想定するため，車両を浮体として設置した（質量1250 kgの箱形の浮体で，全長4.4 m，幅1.6 m，高さ1.6 m）．</li>
+      <li>地下道も設置した．</li>
+      <li>粒子間距離は0.2 mとして，詳細に解析を行った．</li>
+    </ul>
+
+    <figure class="slide" id="fig-city">
+      <div class="frame"><video controls playsinline muted loop preload="none" poster="media/virtual_city_intro.jpg" width="1920" height="1080" aria-label="LOD3相当の仮想都市モデルの紹介"><source src="media/virtual_city_intro.mp4" type="video/mp4"></video></div>
+      <figcaption><span class="tag">スライド動画</span><b>LOD3相当の仮想都市モデル</b>　車両（浮体）の諸元と地下道の位置を示す．</figcaption>
+    </figure>
+
+    <h3>破堤による浸水と，車両・建物の被害</h3>
+    <p>河川で破堤して氾濫する過程の，120秒間の解析結果である（動画は解析時間120秒を約40秒に短縮した，実時間の約3倍速）．解析時間は5時間18分であった．</p>
+
+    <figure class="slide" id="fig-flood">
+      <div class="frame"><video controls playsinline muted loop preload="none" poster="media/virtual_city_flood.jpg" width="1920" height="1080" aria-label="破堤による浸水と，車両・建物の被害（解析時間0〜120秒）"><source src="media/virtual_city_flood.mp4" type="video/mp4"></video></div>
+      <figcaption><span class="tag">スライド動画</span><b>破堤による浸水と，車両・建物の被害</b>　左上：建物被害リスク評価．右下：地下道への流入．車両はピンクで表示している．</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>建物被害リスク評価：</strong>建物被害リスク評価方法は，解像度0.5 mを想定したものを0.2 mに変換して用いたため，恐らく過大に評価されていると考えているが，開口部や各部材の被害リスクも細かく評価できている．</li>
+      <li><strong>車両：</strong>車両はピンクで表しており，氾濫流に流されている．</li>
+      <li><strong>地下道：</strong>地下道へ流入し，排水が間に合わず，水で満たされていく過程も確認できた．</li>
+    </ul>
+    <p>このように，詳細なモデルを用いることで，建物の被害を扉や窓，壁といった部材ごとに評価できただけでなく，流される車両の動きや，地下道への流入と排水といった，別々に扱われてきた現象を，一つの解析の中で同時に再現できた．扉や窓など弱い部材から壊れていく順序，流された車が建物に当たる危険，地下空間の浸水への備えや排水施設の配置などを，具体的に比べて検討するための基礎になると考えている．</p>
+
+    <h3>今後の展開</h3>
+    <ul class="cards">
+      <li><h4><span class="num">1</span>格子法との組み合わせ</h4><p>広い範囲の氾濫を解く格子法（iRICやRRIなど）と組み合わせ，広い範囲から注目する地域まで，一貫して解析できないかを検証する．</p></li>
+      <li><h4><span class="num">2</span>降雨・内水氾濫の解析</h4><p>降雨や内水氾濫の解析へ展開する．</p></li>
+      <li><h4><span class="num">3</span>都市構造による被害変化</h4><p>都市構造によって被害がどのように変わるかを調べる．</p></li>
+      <li><h4><span class="num">4</span>解析パッケージ</h4><p>解析の手順を，解析パッケージとしてまとめる．</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= まとめ ======================= -->
+<section class="sec" id="summary" data-nav="summary" aria-labelledby="h-summary">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-summary">まとめ</h2>
+    <ul class="cards">
+      <li><h4>目的</h4><p>PLATEAUと粒子法を用いて，都市部の複合的な要素を考慮した水害被害リスクを評価する．</p></li>
+      <li><h4>解析方法</h4><p>PLATEAUの形状・属性データと粒子法（SPH法）を組み合わせ，壁面粒子が受ける流体力と，属性から求めた耐力閾値を照合する．</p></li>
+      <li><h4>結果・展望</h4><p>構造種別や構成部材を考慮した建物被害リスクを評価できた．仮想都市モデルでは，部材ごとの被害，車両の漂流，地下道への流入と排水を一つの解析で再現できた．</p></li>
+    </ul>
+    <p>本研究では，PLATEAUの形状・属性データと粒子法を組み合わせ，壁面粒子が受ける流体力と，属性から求めた耐力閾値を照らし合わせることで，構造種別や構成部材を考慮した建物被害リスクを評価できた．</p>
+    <p>また，仮想都市モデルを用いることで，扉や窓など部材ごとの被害に加えて，車両の漂流や地下道への流入と排水までを，一つの解析の中で再現でき，LOD3のような詳細なデータが整備されたときに，どのような評価ができるかを示すことができた．</p>
+    <p>今後は，広い範囲の氾濫を解く格子法，iRICやRRIと組み合わせ，広い範囲から注目する地域まで，一貫して解析できないかを検証していきたく，さらには，解析パッケージとしてまとめていくことを考えている．</p>
+    <div class="note"><p><strong>今後の課題（要点）：</strong>格子法との組み合わせ，降雨や内水氾濫の解析，都市構造による被害変化，解析パッケージ．</p></div>
+  </div>
+</section>
+
+<!-- ======================= 参考文献 ======================= -->
+<section class="sec" id="references" data-nav="references" aria-labelledby="h-ref">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-ref">参考文献</h2>
+    <ol class="refs" aria-label="参考文献">
+      <li><span class="no">[1]</span><span>鈴木聡佑，窪田利久，柏田仁，鎌田直樹，吉井祥真，二瓶泰雄：令和元年東日本台風の千曲川氾濫域における流失家屋の空間分布特性の解明 〜河川流・氾濫流一体解析法の適用〜，土木学会論文集，80巻，16号，23-16010，2024．</span></li>
+      <li><span class="no">[2]</span><span>若宮千武，瀬戸心太：PLATEAUを用いた粒子法による河川氾濫解析，水工学講演会論文集，Vol.82，No.16，25-16077，2026．</span></li>
+      <li><span class="no">[3]</span><span class="en">Crespo, A. J. C., Dominguez, J. M., Rogers, B. D., Gómez-Gesteira, M., Longshaw, S., Canelas, R., Vacondio, R., Barreiro, A. and García-Feal, O.: DualSPHysics: Open-source parallel CFD solver based on Smoothed Particle Hydrodynamics (SPH), <i>Computer Physics Communications</i>, 187, pp. 204-216, 2015.</span></li>
+      <li><span class="no">[4]</span><span>越塚誠一，柴田和也，室谷浩平：粒子法入門，pp. 7-32，丸善出版，2014．</span></li>
+      <li><span class="no">[5]</span><span>後藤仁志：粒子法，pp. 1-27，森北出版，2018．</span></li>
+      <li><span class="no">[6]</span><span>三富皓介，高橋典之，石田泰之：SPH法による流体解析を用いた市街地の水害評価に向けた検討－河川氾濫時にピロティ建物が市街地内の水流分布および周辺建物への水圧力に及ぼす影響－，日本建築学会技術報告集，第29巻，第72号，pp. 671-676，2023．</span></li>
+      <li><span class="no">[7]</span><span class="en">Lye, X. Y., Nakayama, A. and Tan, S. Y.: Simulation of Overland Flow due to Rainfall using Smoothed Particle Hydrodynamics, <i>Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)</i>, Vol. 78, No. 2, I_553-I_558, 2022.</span></li>
+    </ol>
+    <h3>注・資料</h3>
+    <ol class="refs" aria-label="注・資料">
+      <li><span class="no">[注a]</span><span>国土交通省：PLATEAU，<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">https://www.mlit.go.jp/plateau/</a></span></li>
+      <li><span class="no">[注b]</span><span>国土交通省 水管理・国土保全局 河川環境課 水防企画室，国土技術政策総合研究所 河川研究部 河川研究室：洪水浸水想定区域図作成マニュアル（第4版），2015，<a href="https://www.mlit.go.jp/river/shishin_guideline/pdf/manual_kouzuishinsui_1710.pdf" target="_blank" rel="noopener">https://www.mlit.go.jp/river/shishin_guideline/pdf/manual_kouzuishinsui_1710.pdf</a></span></li>
+      <li><span class="no">[注c]</span><span>国土交通省：地下空間における浸水対策ガイドライン 同 解説〈技術資料〉，<a href="https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/saigai/tisiki/chika/pdf/tech.pdf" target="_blank" rel="noopener">https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/saigai/tisiki/chika/pdf/tech.pdf</a></span></li>
+      <li><span class="no">[注d]</span><span>国土交通省：浸水ナビ，<a href="https://suiboumap.gsi.go.jp" target="_blank" rel="noopener">https://suiboumap.gsi.go.jp</a></span></li>
+      <li><span class="no">[注e]</span><span>国土交通省 九州地方整備局 熊本河川国道事務所：白川の過去の水害，<a href="http://www.qsr.mlit.go.jp/kumamoto/river/shirakawa/suigai/" target="_blank" rel="noopener">http://www.qsr.mlit.go.jp/kumamoto/river/shirakawa/suigai/</a></span></li>
+      <li><span class="no">[注f]</span><span>国土交通省 九州地方整備局：白川・緑川 水防災意識社会構築協議会，第1回協議会会議資料（平成29年1月27日），資料2「白川・緑川における現状の水害リスク情報や取り組み情報共有」，<a href="https://www.qsr.mlit.go.jp/kumamoto/site_files/file/river/shirakawa/mizubousaiisikisyakaisaikoutikukyougikai/dai1kai/06siryou2.pdf" target="_blank" rel="noopener">https://www.qsr.mlit.go.jp/kumamoto/site_files/file/river/shirakawa/mizubousaiisikisyakaisaikoutikukyougikai/dai1kai/06siryou2.pdf</a></span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================= フォーム ======================= -->
+<section class="sec" id="feedback" data-nav="feedback" aria-labelledby="h-fb">
+  <div class="sec-inner">
+    <h2 class="sec-title" id="h-fb">ご意見・ご質問</h2>
+    <p class="sec-lead">発表内容への質問はもちろん，「こういうことができるのではないか」といったアイデアや提案も募集している．いただいた内容は発表者（若宮）に届く．</p>
+
+    <form class="form" id="fbform" novalidate autocomplete="on">
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 1.1rem">
+        <legend>種別<span class="req">必須</span></legend>
+        <div class="radios" role="radiogroup">
+          <label><input type="radio" name="kind" value="質問" checked>質問</label>
+          <label><input type="radio" name="kind" value="アイデア・提案">アイデア・提案</label>
+          <label><input type="radio" name="kind" value="感想・その他">感想・その他</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="fb-name">お名前<span class="opt">（任意・ニックネーム可）</span></label>
+        <input type="text" id="fb-name" name="name" maxlength="100" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="fb-email">メールアドレス<span class="opt">（任意）</span></label>
+        <input type="email" id="fb-email" name="email" maxlength="200" autocomplete="email" inputmode="email">
+        <p class="hint">返信を希望する場合に入力する．入力されたメールアドレスは，返信の目的にのみ使用する．</p>
+      </div>
+      <div class="field">
+        <label for="fb-msg">質問・アドバイス・アイデアの内容<span class="req">必須</span></label>
+        <textarea id="fb-msg" name="message" maxlength="3000" required aria-describedby="fb-count"></textarea>
+        <div class="count" id="fb-count" aria-live="off"><span id="fb-len">0</span> / 3000</div>
+      </div>
+      <div class="hp" aria-hidden="true"><label>この欄は空のままにする<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <button class="btn" type="submit" id="fb-submit">送信する</button>
+
+      <div class="status" id="fb-status" role="status" aria-live="polite"></div>
+
+      <div class="fallback" id="fb-fallback">
+        <p><strong>送信を確認できなかった．</strong>入力した内容はこの端末に保存してあり，次にこのページを開いたときに自動で再送する．すぐに確実に届けたい場合は，次のいずれかを使う．</p>
+        <div class="row">
+          <button class="btn" type="button" id="fb-retry">もう一度送信する</button>
+          <a class="btn ghost" id="fb-mailto" href="#">メールで送る</a>
+          <button class="btn ghost" type="button" id="fb-copy">内容をコピー</button>
+        </div>
+        <textarea id="fb-copybox" readonly aria-label="送信内容のコピー用" style="display:none"></textarea>
+      </div>
+      <noscript><p class="status show ng">フォームの送信にはJavaScriptが必要である．</p></noscript>
+    </form>
+    <p class="small">送信された内容は，Googleスプレッドシートに記録され，発表者へメールで通知される．</p>
+  </div>
+</section>
+
+    </main>
+
+    <footer class="foot">
+      <p>環境計画研究室 第2回中間発表（2026.12.17）　若宮千武・瀬戸心太　長崎大学 総合生産科学研究科</p>
+      <p><a href="../index.html">トップページへ戻る</a></p>
+    </footer>
+  </div>
+</div>
+
+<button type="button" class="totop" id="totop" aria-label="ページの先頭へ">↑</button>
+
+<dialog id="player" aria-label="動画プレーヤー">
+  <video id="player-video" controls playsinline preload="none"></video>
+  <div class="bar"><span id="player-title"></span><button type="button" id="player-close">閉じる</button></div>
+</dialog>
+</body>
+</html>
